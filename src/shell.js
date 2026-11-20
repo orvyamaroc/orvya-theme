@@ -98,15 +98,21 @@ var OVS = (function () {
       '<h1 class="display hero-in" style="--d:1">L’éclat qui<br><em>vous ressemble</em></h1>' +
       '<p class="lead hero-in" style="--d:2">Des pièces fines, pensées pour sublimer chaque instant, du matin au soir.</p>' +
       '<div class="hero__cta hero-in" style="--d:3"><a class="btn" href="/collections/bijoux">Découvrir la collection</a><a class="link-u" href="' + P.livraison + '">Livraison offerte · Paiement à la livraison</a></div></div>' +
-      '<div class="hero__media hero-in-media"><div class="arch"><img src="' + S.HERO + '" srcset="' + S.HERO_768 + ' 768w, ' + S.HERO + ' 1536w" sizes="' + S.HERO_SIZES + '" alt="Femme en robe bordeaux portant un collier, une bague et un bracelet dorés" fetchpriority="high" decoding="async" data-parallax="0.06"></div></div></div></section>';
+      '<div class="hero__media hero-in-media"><div class="arch"><img src="' + S.HERO + '" srcset="' + S.HERO_768 + ' 768w, ' + S.HERO + ' 1536w" sizes="' + S.HERO_SIZES + '" alt="Femme en robe bordeaux portant un collier, une bague et un bracelet dorés" fetchpriority="high" decoding="sync" data-parallax="0.06"></div></div></div></section>';
   };
 
   /* Prechargement de la photo du hero, place tout en haut du code du head (avant les feuilles de style) : la photo part
      des la lecture de la page. Memes tailles que l'image, donc le navigateur prend le meme fichier. */
+  /* 2026-11-20 : script « async » en adresse data: (et non plus script en ligne). Un script en ligne attend la fin du
+     chargement des feuilles de style deja demandees (celles d'EasyOrders dans le <head>) avant de s'executer : la photo
+     n'etait demandee qu'apres elles. Un script async s'execute des qu'il est lu, sans attendre les styles : la photo du
+     hero (accueil) ou du produit (og:image, fiche produit) part ~150 ms plus tot, avant la fin du gros JS d'EasyOrders. */
   S.preload = function () {
-    return '<script>!function(){if(location.pathname==="/"){var l=document.createElement("link");l.rel="preload";l.as="image";' +
-      'l.href="' + S.HERO + '";l.setAttribute("imagesrcset","' + S.HERO_768 + ' 768w, ' + S.HERO + ' 1536w");l.setAttribute("imagesizes","' + S.HERO_SIZES + '");' +
-      'l.setAttribute("fetchpriority","high");document.head.appendChild(l)}}();</script>';
+    var js = '!function(d){var p=location.pathname;function pre(h,s,z){var l=d.createElement("link");l.rel="preload";l.as="image";l.href=h;' +
+      'if(s){l.setAttribute("imagesrcset",s);l.setAttribute("imagesizes",z)}l.setAttribute("fetchpriority","high");d.head.appendChild(l)}' +
+      'if(p==="/")pre("' + S.HERO + '","' + S.HERO_768 + ' 768w, ' + S.HERO + ' 1536w","' + S.HERO_SIZES + '");' +
+      'else if(p.indexOf("/products/")===0){var o=d.querySelector(\'meta[property="og:image"]\'),u=o&&o.getAttribute("content");if(u&&/^https:\\/\\//.test(u))pre(u)}}(document);';
+    return '<script async src="data:text/javascript;base64,' + Buffer.from(js, 'utf8').toString('base64') + '"></script>';
   };
 
   /* Ce qui part dans le code du head : en-tete pour toutes les pages ; hero pose tout de suite sur l'accueil

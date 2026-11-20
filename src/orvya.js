@@ -90,6 +90,7 @@
     d.body.insertBefore(top, next); root.classList.add('ov-out');
   }).observe(next, { childList: true, subtree: true });
   root.classList.add('ov-on');
+  if (!root.getAttribute('lang')) root.setAttribute('lang', 'fr');   /* langue de la page (referencement, lecteurs d'ecran) */
   var header = $('#ov-header', top);
   /* En-tete toujours visible (2026-11-19). « sticky » seul le laisse partir en bas de page : il est colle a l'interieur de
      #__next et le pied de page est en dehors. Des que le bandeau est passe, il devient donc « fixed » et une cale de la meme
@@ -456,13 +457,108 @@
   }
   /* titre de l'onglet et description propres a chaque page d'aide (referencement) */
   /* l'application remet le titre de la boutique apres nous (hydratation) : tant qu'une page d'aide est affichee, on le repose */
+  /* 2026-11-20 (referencement) : meme mecanisme pour les collections et les fiches produit, + og:title / og:description,
+     + donnees structurees (JSON-LD) : boutique, fil d'Ariane, produit complete (marque, livraison, retours). */
   var wantMeta = null;
+  function metaSet(sel, val) { var m = $(sel); if (m && val && m.getAttribute('content') !== val) m.setAttribute('content', val); }
   function applyMeta() {
-    if (!wantMeta || curView !== 'info') return;
+    seoHost(); productLd();
+    if (!wantMeta || wantMeta[2] !== curKey) return;
     if (d.title !== wantMeta[0]) d.title = wantMeta[0];
-    var m = $('meta[name="description"]'); if (m && wantMeta[1] && m.content !== wantMeta[1]) m.content = wantMeta[1];
+    metaSet('meta[name="description"]', wantMeta[1]);
+    metaSet('meta[property="og:title"]', wantMeta[0]);
+    metaSet('meta[property="og:description"]', wantMeta[1]);
+    if (wantMeta[3]) {   /* collection encore vide : hors de Google tant qu'elle n'a aucun bijou (contenu trop mince) */
+      var r = $('meta[name="robots"]');
+      if (!r) { r = d.createElement('meta'); r.name = 'robots'; d.head.appendChild(r); }
+      if (r.getAttribute('content') !== wantMeta[3]) r.setAttribute('content', wantMeta[3]);
+    }
   }
-  function setMeta(title, desc) { wantMeta = [title + ' | ORVYA', desc]; applyMeta(); }
+  function setMeta(title, desc, full) { wantMeta = [full ? title : title + ' | ORVYA', desc, curKey]; applyMeta(); }
+  /* adresse secondaire (jewelry.myeasyorders.com...) : meme boutique, hors de Google (l'adresse canonique est www.orvya.ma) */
+  function seoHost() {
+    if (location.hostname === 'www.orvya.ma' || !d.head) return;
+    var r = $('meta[name="robots"]');
+    if (!r) { r = d.createElement('meta'); r.name = 'robots'; d.head.appendChild(r); }
+    if (r.getAttribute('content') !== 'noindex,follow') r.setAttribute('content', 'noindex,follow');
+  }
+  var SITE = 'https://www.orvya.ma', SOCIAL = ['https://www.instagram.com/orvya.ma/', 'https://www.facebook.com/orvya.official', 'https://www.tiktok.com/@orvya.ma'];
+  var ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'ORVYA', url: SITE + '/', logo: ASSETS + 'orvya-logo-gold-transparent-800.png', email: 'orvya.ma@gmail.com', sameAs: SOCIAL };
+  var COLL_SEO = {
+    bijoux: ['Bijoux dorés en acier inoxydable', 'Bagues, colliers, bracelets et boucles d’oreilles en acier inoxydable 316L à finition dorée PVD. Livraison offerte au Maroc, paiement à la livraison.'],
+    bagues: ['Bagues dorées en acier inoxydable', 'Des bagues fines, à porter seules ou à accumuler. Acier inoxydable 316L, finition dorée PVD. Livraison offerte au Maroc, paiement à la livraison.'],
+    colliers: ['Colliers dorés en acier inoxydable', 'Chaînes délicates et pendentifs dorés en acier inoxydable 316L, finition PVD. Livraison offerte partout au Maroc, paiement à la livraison.'],
+    bracelets: ['Bracelets dorés en acier inoxydable', 'Bracelets fins et lumineux en acier inoxydable 316L, finition dorée PVD, résistants à l’eau. Livraison offerte au Maroc, paiement à la livraison.'],
+    'boucles-oreilles': ['Boucles d’oreilles dorées en acier inoxydable', 'Créoles et boucles d’oreilles dorées en acier inoxydable 316L, finition PVD. Livraison offerte au Maroc, paiement à la livraison.']
+  };
+  var CAT_ONE = { bagues: 'Bague dorée', colliers: 'Collier doré', bracelets: 'Bracelet doré', 'boucles-oreilles': 'Boucles d’oreilles dorées' };
+  /* un seul bloc JSON-LD a nous, remplace a chaque page */
+  function setLd(obj) {
+    var s = d.getElementById('ov-ld');
+    if (!obj) { if (s) s.remove(); return; }
+    if (!s) { s = d.createElement('script'); s.type = 'application/ld+json'; s.id = 'ov-ld'; d.head.appendChild(s); }
+    var t = JSON.stringify(obj); if (s.textContent !== t) s.textContent = t;
+  }
+  function crumbLd(items) {
+    return { '@type': 'BreadcrumbList', itemListElement: items.map(function (x, i) { return { '@type': 'ListItem', position: i + 1, name: x[0], item: SITE + x[1] }; }) };
+  }
+  /* fiche produit : le JSON-LD du serveur EasyOrders est complete sur place (une seule fiche Produit pour Google) */
+  var curProduct = null;
+  function productLd() {
+    if (curView !== 'product' || !curProduct) return;
+    var p = curProduct;
+    $$('script[type="application/ld+json"]').forEach(function (s) {
+      if (s.id === 'ov-ld') return;
+      var j; try { j = JSON.parse(s.textContent); } catch (e) { return; }
+      if (!j || j['@type'] !== 'Product' || j['@id']) return;
+      if (!(j.review && j.review.length)) { delete j.review; delete j.aggregateRating; }   /* aucune note sans avis reels */
+      var url = SITE + '/products/' + p.slug;
+      j['@id'] = url + '#product'; j.url = url; j.sku = String(p.id || p.slug); j.brand = { '@type': 'Brand', name: 'ORVYA' };
+      j.material = 'Acier inoxydable 316L, finition dorée PVD'; j.color = 'Doré';
+      if (p.cat) j.category = p.cat;
+      var offers = [].concat(j.offers || [{ '@type': 'Offer', price: p.price, priceCurrency: 'MAD', availability: 'https://schema.org/InStock' }]);
+      j.offers = offers.map(function (o) {
+        o['@type'] = 'Offer'; o.url = url; o.priceCurrency = o.priceCurrency || 'MAD'; o.itemCondition = 'https://schema.org/NewCondition';
+        o.seller = { '@id': SITE + '/#org' };
+        o.shippingDetails = { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'MAD' },
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'MA' },
+          deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
+            transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' } } };
+        o.hasMerchantReturnPolicy = { '@type': 'MerchantReturnPolicy', applicableCountry: 'MA', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 7, returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility' };
+        return o;
+      });
+      s.textContent = JSON.stringify(j);
+    });
+  }
+  /* appele a chaque changement de page (syncView) puis quand la fiche produit est connue */
+  function seoView(v, p) {
+    var seg = decodeURIComponent(p.split('/')[2] || '');
+    curProduct = null;
+    if (v === 'home') {
+      setLd({ '@context': 'https://schema.org', '@graph': [ORG, { '@type': 'WebSite', '@id': SITE + '/#site', name: 'ORVYA', url: SITE + '/', inLanguage: 'fr-MA', publisher: { '@id': SITE + '/#org' } }] });
+    } else if (v === 'collection' && COLL_SEO[seg]) {
+      setMeta(COLL_SEO[seg][0], COLL_SEO[seg][1]);
+      var key = curKey;
+      data().then(function (list) {
+        if (key !== curKey || !wantMeta || !list || !list.length) return;
+        var n = seg === 'bijoux' ? list.length : list.filter(function (x) { return x.catSlug === seg; }).length;
+        wantMeta[3] = n ? 'index,follow' : 'noindex,follow'; applyMeta();
+      });
+      setLd({ '@context': 'https://schema.org', '@graph': [crumbLd([['Accueil', '/'], [CATS[seg] ? CATS[seg].name : COLL_SEO[seg][0], '/collections/' + seg]])] });
+    } else setLd(null);
+  }
+  function seoProduct(pr) {
+    curProduct = pr;
+    var label = CAT_ONE[pr.catSlug] ? CAT_ONE[pr.catSlug] + ' en acier inoxydable' : 'Bijou doré en acier inoxydable';
+    var desc = ($('meta[name="description"]') || {}).content || '';
+    setMeta(pr.name + ' | ' + label + (/orvya/i.test(pr.name) ? '' : ' | ORVYA'), desc, true);
+    var crumbs = [['Accueil', '/']];
+    if (pr.catSlug && CATS[pr.catSlug]) crumbs.push([CATS[pr.catSlug].name, '/collections/' + pr.catSlug]);
+    crumbs.push([pr.name, '/products/' + pr.slug]);
+    setLd({ '@context': 'https://schema.org', '@graph': [crumbLd(crumbs)] });
+    applyMeta();
+  }
   if (w.MutationObserver) new MutationObserver(applyMeta).observe(d.head, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['content'] });
   function vInfoWait() { return '<div class="wrap" style="padding-top:24px"><div class="info"><div></div><article class="prose" aria-busy="true"><p class="muted">Chargement…</p></article></div></div>'; }
   function vInfo(storeSlug) {
@@ -1139,7 +1235,7 @@
       productOf(seg).then(function (pr) {
         if (curView !== v) return;
         if (!pr || pr.variants) { root.classList.remove('ov-view', 'ov-v-product'); if (page) page.hidden = true; return; }   /* produit a options : la fiche du theme */
-        mountPage(vProduct(pr)); initProduct(pr);
+        mountPage(vProduct(pr)); initProduct(pr); seoProduct(pr);
         var key = path();
         data().then(function (list) { if (curView === v && path() === key) { var rv = $('#ov-reviews'); $('#ov-after').innerHTML = (rv ? rv.outerHTML : '') + vRelated(list, pr); afterRender(); } });
         waitFor(function () { return $('#__next #ab-reviews'); }, 8000).then(function (has) {
@@ -1166,6 +1262,7 @@
     if (page) page.hidden = true;
     var af = $('#ov-after'); if (af) af.innerHTML = '';
     syncHome();
+    seoView(v, path());
     if (VIEWS.indexOf(v) >= 0) render(first);
     if (v === 'checkout') initCheckout();
     var slug = (path().match(/^\/collections\/([^\/]+)/) || [])[1] || '';

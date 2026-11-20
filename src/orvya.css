@@ -301,3 +301,10 @@ html.ov-is-checkout #checkout-form label.check.ov-cgv,.ov label.check.ov-cgv{dis
   .ov .card .fav svg,.ov .card__quick svg{width:17px;height:17px}
   .ov .card .fav::before,.ov .card__quick::before{content:"";position:absolute;inset:-4px}
 }
+/* Vitesse (2026-11-20, PageSpeed mobile) : la grande photo de chaque page (hero de l'accueil, photo principale de la fiche
+   produit, arche des collections) est visible des son premier affichage. Avant, elle partait d'une opacite 0 (fondu de
+   la maquette, ou classe is-loaded posee par ce fichier JS) : Google comptait l'affichage seulement a la fin du fondu, soit
+   apres le chargement du design et de l'application (LCP 8 a 11 s). Le leger mouvement d'arrivee (zoom, montee) reste. */
+.ov .hero-in-media .arch{animation-name:ov-archRise}
+@keyframes ov-archRise{0%{transform:translateY(40px)}}
+.ov .hero__media img.fade-img,.ov img.pdp-main,.ov .coll-hero .arch img.fade-img{opacity:1;transition:none}
