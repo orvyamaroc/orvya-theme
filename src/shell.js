@@ -8,7 +8,7 @@ var OVS = (function () {
     CDN: CDN,
     WA: WA,
     WA_TRACK: WA + '?text=' + encodeURIComponent('Bonjour, je souhaite suivre ma commande.'),
-    LOGO: CDN + '1791664966379343969.webp',
+    LOGO: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.0.2/assets/orvya-logo-30050e.webp',
     HERO: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.0.0/assets/orvya-hero-2026-12-1600.webp',
     HERO_768: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.0.0/assets/orvya-hero-2026-12-768.webp',
     HERO_SIZES: '(min-width: 900px) 72vw, 100vw',
@@ -75,10 +75,10 @@ var OVS = (function () {
   S.top = function () {
     var help = [['Livraison', P.livraison], ['Retours &amp; échanges', P.retours], ['Garantie', P.garantie], ['Questions fréquentes', P.faq], ['Suivre ma commande', S.WA_TRACK], ['Nous contacter', P.contact]];
     return '<div class="ov ov-top" id="ov-top">' +
-      '<div class="annonce" role="region" aria-label="Informations de livraison"><div class="wrap">' +
-        '<span class="annonce__item">' + I.truck + 'Livraison offerte partout au Maroc</span><span class="annonce__sep annonce__plus" aria-hidden="true"></span>' +
-        '<span class="annonce__item annonce__plus">' + I.swap + 'Retours sous 7 jours</span><span class="annonce__sep" aria-hidden="true"></span>' +
-        '<span class="annonce__item">' + I.lock + 'Paiement à la livraison</span></div></div>' +
+      '<div class="annonce" role="region" aria-label="Livraison offerte partout au Maroc. Paiement à la livraison."><div class="annonce__track" aria-hidden="true">' +
+        (function () { var one = '<span class="annonce__item annonce__item--truck">Livraison offerte partout au Maroc</span><span class="annonce__sep"></span>' +
+          '<span class="annonce__item annonce__item--lock">Paiement à la livraison</span><span class="annonce__sep"></span>', seq = '<div class="annonce__seq">' + one + one + one + one + one + '</div>';
+          return seq + seq; })() + '</div></div>' +
       '<header class="header" id="ov-header"><div class="wrap header__bar">' +
         '<div class="header__left"><button class="icon-btn menu-btn" data-open="ov-menu" aria-label="Ouvrir le menu" aria-controls="ov-menu" aria-expanded="false">' + I.menu + '</button>' +
         '<button class="icon-btn search-btn" data-open="ov-search" aria-label="Rechercher">' + I.search + '</button></div>' +

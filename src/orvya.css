@@ -228,8 +228,8 @@ html.ov-is-checkout #checkout-form [name="government"]{padding-left:42px!importa
 @media (max-width:959px){.ov .pdp-pair{display:none}}
 
 /* ===== 2026-12 v2.0.1 : logo noir, en-tete blanc plein, « Commander maintenant » bouton principal ===== */
-/* logo : meme image, seulement rendue noire (#000) */
-.ov .header .logo img{filter:brightness(0)}
+/* logo : image orvya-logo-30050e.webp (meme forme, couleur #30050E, v2.0.2) */
+
 /* en-tete : blanc plein, sans flou ni ombre, identique pendant le defilement */
 .ov .header,.ov .header.is-scrolled,html.ov-hdr-fix .ov .header{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-bottom-color:var(--ligne)}
 /* « Ajouter au panier » : secondaire, contour bordeaux */
@@ -242,3 +242,39 @@ html.ov-is-checkout #checkout-form [name="government"]{padding-left:42px!importa
 .ov .btn[data-buy]:active{transform:scale(.985)}
 @keyframes ov-shimmer{0%{transform:translateX(-110%)}55%,100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){.ov .btn[data-buy]::after{animation:none;display:none}}
+
+/* ===== 2026-12 v2.0.2 : panier sur telephone ===== */
+/* Lignes du panier sur telephone : photo a gauche ; categorie, nom et prix ensemble ; quantite, retirer et favori dessous */
+@media (max-width:599px){
+  .ov .line{grid-template-columns:76px minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr;column-gap:14px;row-gap:0;padding:16px 0;align-items:start}
+  .ov .line > div:not(.line__right),.ov .line__right{display:contents}
+  .ov .line__img{grid-column:1;grid-row:1 / -1;width:76px;aspect-ratio:4/5;align-self:start}
+  .ov .line__cat{grid-column:2 / -1;grid-row:1;min-width:0}
+  .ov .line__name{grid-column:2 / -1;grid-row:2;min-width:0;overflow-wrap:anywhere;font-size:1.1rem}
+  .ov .line__price{grid-column:2 / -1;grid-row:3;margin-top:4px;font-size:14.5px}
+  .ov .line__row{grid-column:2;grid-row:4;margin-top:10px;gap:12px;flex-wrap:wrap;min-width:0}
+  .ov .line__fav{grid-column:3;grid-row:4;margin-top:10px;width:40px;height:40px}
+  .ov .line .qty--sm button{width:36px;height:36px}
+  .ov .line__rm{min-height:36px}
+  .ov .cart-page,.ov .cart-page > div,.ov .summary{min-width:0;max-width:100%}
+}
+
+/* Bandeau defilant de droite a gauche : deux sequences identiques, la piste glisse de -50 % puis repart sans saut.
+   Chaque sequence (5 fois les deux messages, ~2350 px) est plus large que les ecrans de 1920 px. */
+.ov .annonce{overflow:hidden;display:flex;align-items:center;min-height:36px;width:100%;max-width:100vw;min-width:0;contain:paint}
+.ov .annonce__track{display:flex;flex:none;width:max-content;animation:ov-marquee 45s linear infinite;will-change:transform}
+.ov .annonce__seq{display:flex;flex:none;align-items:center;white-space:nowrap}
+.ov .annonce__item{display:inline-flex;align-items:center;gap:7px;padding:0 30px}
+.ov .annonce__item::before{content:"";width:14px;height:14px;flex:none;opacity:.9;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M3 7h11v9H3zM14 10h4l3 3v3h-7'/%3E%3Ccircle cx='7' cy='17.5' r='1.6'/%3E%3Ccircle cx='17' cy='17.5' r='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M3 7h11v9H3zM14 10h4l3 3v3h-7'/%3E%3Ccircle cx='7' cy='17.5' r='1.6'/%3E%3Ccircle cx='17' cy='17.5' r='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.ov .annonce__item--lock::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='5' y='10' width='14' height='10'/%3E%3Cpath d='M8 10V7a4 4 0 018 0v3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='5' y='10' width='14' height='10'/%3E%3Cpath d='M8 10V7a4 4 0 018 0v3'/%3E%3C/svg%3E")}
+.ov .annonce__sep{display:block;flex:none;width:5px;height:5px;background:rgba(255,236,205,.55);transform:rotate(45deg)}
+@keyframes ov-marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){.ov .annonce__track{animation:none}}
+
+/* « Notre histoire » : les icones restent au centre des cercles (la regle .engagements span{display:block} les decentrait) */
+.ov .engagements .engagements__ico{display:flex;align-items:center;justify-content:center;line-height:0}
+.ov .engagements .engagements__ico svg{display:block;flex:none}
+
+/* En-tetes de section : sur petit ecran le lien « Voir toutes les ... » passe sous le titre au lieu de depasser a droite */
+.ov .section-head > *{min-width:0}
+@media (max-width:480px){.ov .section-head{flex-wrap:wrap;row-gap:12px}}
