@@ -1,36 +1,15 @@
-/* ORVYA — raccords entre la maquette (reprise telle quelle par build.js) et la boutique EasyOrders.
-   Seul ce fichier contient des regles propres a la boutique ; le reste du design est celui de la maquette. */
+/* ORVYA — raccords entre la maquette (reprise par build.js) et la boutique EasyOrders. */
 
-/* Bloc du haut (bandeau, en-tete, page) : il ne cree pas de boite, pour que l'en-tete reste colle en haut
-   de toute la page comme dans la maquette (position sticky par rapport a la page, pas a un conteneur). */
 .ov.ov-top{display:contents}
-/* le haut de page est ecrit dans le code du head (dans #__next) : son conteneur ne cree pas de boite non plus */
 #__next > div:has(> #ov-top){display:contents}
 .ov.ov-end{overflow:visible}
-/* copie du haut de page recreee par React dans l'application apres une erreur d'hydratation : la vraie est sortie (orvya.js) */
 html.ov-out #__next .ov-top,html.ov-out #__next #ov-hero-tpl{display:none!important}
 .ov [hidden]{display:none!important}
-/* blocs poses a cote des champs EasyOrders (page de commande) : sans boite, leurs enfants prennent place dans la grille */
 .ov-dc{display:contents!important}
 html.ov-on,html.ov-on body{background:var(--ivoire)}
-/* Tiroir ouvert : la page ne defile plus. Seul <html> est bloque : le theme donne a body une hauteur fixe (un ecran),
-   l'y bloquer aussi reduisait la page a un ecran et la ramenait en haut a chaque ouverture du menu (corrige 2026-11-19). */
 html.ov-locked{overflow:hidden}
-/* « main » de la maquette (regle non reprise par build.js) */
 .ov main.ov-page{display:block;min-height:60vh}
-/* le theme met body (et #__next) en colonne flexible de hauteur fixe : nos blocs ne doivent jamais y retrecir */
 .ov.ov-top > *,.ov.ov-end{flex-shrink:0}
-/* Fiche produit : seulement les photos ajoutees dans EasyOrders (orvya.js). 2026-11-19 (proprietaire) : la photo remplit
-   toute la zone 4:5 (object-fit:cover de la maquette), plus de bandes sable autour comme en v1.1.9 (contain). */
-/* Bandeau d'annonce : meme bordeaux que le bouton « Découvrir la collection » (--bordeaux #630000), demande du proprietaire 2026-11-19 (v1.1.14) */
-.ov .annonce{background:var(--bordeaux)}
-/* Section « L'art d'offrir » : meme fond que le pied de page (--bordeaux-900 #2E0303), demande du proprietaire 2026-11-19 (v1.1.14) */
-.ov .gift{background:var(--bordeaux-900)}
-/* Arche « L'art d'offrir » : largeur fixe (sinon 0 px dans la grille avec margin auto -> image lazy jamais chargee, arche vide), v1.1.21 */
-.ov .gift .arch{width:100%}
-/* Titres des blocs editoriaux : lignes equilibrees (pas de mot seul en 2e ligne, ex. « signature »), v1.1.15 */
-.ov .gift .h2,.ov .edito .h2{text-wrap:balance}
-/* En-tete toujours visible : fixe en haut de l'ecran une fois le bandeau passe, sa cale garde sa place (orvya.js) */
 .ov .ov-hdr-sp{display:block;height:0}
 html.ov-hdr-fix .ov .header{position:fixed;top:0;left:0;right:0}
 
@@ -39,59 +18,47 @@ html.ov-on #__next .ab-announce,
 html.ov-on #__next .ab-header-sticky-wrap,
 html.ov-on #__next header.ab-header,
 html.ov-on #__next footer.ab-footer{display:none!important}
-/* Accueil : les sections du theme et la copie statique du hero (ORVYA-PERF) laissent la place a celles de la maquette */
 html.ov-home #__next main.container_class,
 html.ov-home #orvya-ph{display:none!important}
 html.ov-home #__next .app_container{min-height:0!important}
-/* Pages dessinees par le design (collection, fiche, recherche, favoris, panier, aide, 404) : contenu du theme masque des le
-   premier affichage (classe posee par le code du head). Sur la fiche produit, seuls les avis EasyOrders restent. */
 html.ov-view #__next .app_container > :not(:first-child):not(#product-id){display:none!important}
 html.ov-view #__next .app_container{min-height:0!important}
 html.ov-v-product #__next #product-id{padding:0!important}
 html.ov-v-product #__next #product-id > :not(:has(#ab-reviews)){display:none!important}
 html.ov-v-product:not(.ov-page-ready) #__next #product-id{visibility:hidden}
 html.ov-co-empty #__next .app_container > :not(:first-child){display:none!important}
-/* Tiroir du panier EasyOrders : il fait les changements du panier de la maquette, sans jamais se montrer */
 html.ov-on [data-cart="root"]{opacity:0!important;pointer-events:none!important}
 html.ov-on{padding-right:0!important}
 
-/* Le theme impose sa police (Jost) a tous les liens : dans nos blocs, chaque element herite comme dans la maquette */
+/* Typographie & champs de formulaire */
 .ov *{font-family:inherit}
-/* Le code du head (ORVYA-CLOTHING) met un contour noir a tous les champs de formulaire : nos champs gardent ceux de la maquette */
 .ov .input{border-color:var(--ligne-forte)!important}
 .ov .input:hover{border-color:var(--encre)!important}
 .ov .input:focus{border-color:var(--bordeaux)!important}
+.ov .footer__news-form input{border:0!important}
 
-/* Telephone : la photo d'un arc ou d'une carte reste decoupee pendant son animation dans un rail (sans masque, le navigateur
-   cesse de couper l'image qui s'agrandit et l'arc devient un rectangle) */
-.ov .arch,.ov .card__media{-webkit-mask-image:-webkit-radial-gradient(#fff,#000);mask-image:linear-gradient(#000,#000)}
-/* Telephone : les cartes montent de 28 px en apparaissant ; le rail (defilement horizontal) coupait ce qui depasse en bas.
-   Marge interieure et marge negative egales : rien ne bouge, mais la carte n'est plus coupee. */
-.ov .rail{padding-block:40px;margin-block:-40px}
-.ov .section-head,.ov .rail-ctrl{position:relative;z-index:2}
+/* Bandeau d'annonce */
+.ov .annonce{background:#30050E}
 
-/* ---------- Avis de la fiche produit : section EasyOrders habillee comme « .reviews » de la maquette ---------- */
+/* ---------- Avis de la fiche produit : section EasyOrders (#ab-reviews) ---------- */
 html.ov-v-product #__next #product-id > div:has(#ab-reviews){width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--gouttiere)}
-html.ov-v-product #ab-reviews{display:grid!important;grid-template-columns:minmax(0,1fr);gap:var(--s-4) var(--s-6);padding:var(--s-7) 0!important;margin:0!important;border-top:1px solid var(--ligne);background:none!important;max-width:none!important;font-family:var(--f-texte);color:var(--encre);text-align:left}
-html.ov-v-product #ab-reviews .ab-reviews-hero-title{grid-column:1;margin:0 0 var(--s-2)!important;padding:0!important;text-align:left!important}
-html.ov-v-product #ab-reviews .ab-reviews-hero-title::before{content:"Avis";display:block;font:500 var(--t-xs)/1.4 var(--f-texte);letter-spacing:.2em;text-transform:uppercase;color:var(--bordeaux)}
-html.ov-v-product #ab-reviews .ab-reviews-title{margin:8px 0 0!important;font:400 2.25rem/1.08 var(--f-display)!important;letter-spacing:-.01em!important;color:var(--encre)!important;text-align:left!important;text-transform:none!important}
+html.ov-v-product #ab-reviews{display:grid!important;grid-template-columns:minmax(0,1fr);gap:20px 40px;padding:44px 0!important;margin:0!important;border-top:1px solid var(--ligne);background:none!important;max-width:none!important;font-family:var(--f-texte);color:var(--encre);text-align:left}
+html.ov-v-product #ab-reviews .ab-reviews-hero-title{grid-column:1;margin:0 0 8px!important;padding:0!important;text-align:left!important}
+html.ov-v-product #ab-reviews .ab-reviews-hero-title::before{content:"Avis";display:block;font:500 11px/1.4 var(--f-texte);letter-spacing:.2em;text-transform:uppercase;color:var(--bordeaux)}
+html.ov-v-product #ab-reviews .ab-reviews-title{margin:6px 0 0!important;font:400 clamp(1.75rem,1.4rem + 1.2vw,2.25rem)/1.1 var(--f-display)!important;letter-spacing:-.01em!important;color:var(--encre)!important;text-align:left!important;text-transform:none!important}
 html.ov-v-product #ab-reviews .ab-reviews-summary-grid{display:contents!important}
 html.ov-v-product #ab-reviews .ab-reviews-col{margin:0!important;padding:0!important;border:0!important;text-align:left!important}
-html.ov-v-product #ab-reviews .ab-pd-star{display:inline-block;width:16px!important;height:16px!important;background:var(--or)!important;color:var(--or)!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center/contain no-repeat}
+html.ov-v-product #ab-reviews .ab-pd-star{display:inline-block;width:16px!important;height:16px!important;background:#E09F2D!important;color:#E09F2D!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center/contain no-repeat}
 html.ov-v-product #ab-reviews .ab-pd-star::before,html.ov-v-product #ab-reviews .ab-pd-star::after{display:none!important}
-/* etoile vide = contour (comme la maquette) */
-html.ov-v-product #ab-reviews .ab-pd-star-empty{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center/contain no-repeat}
+html.ov-v-product #ab-reviews .ab-pd-star-empty{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center/contain no-repeat}
 html.ov-v-product #ab-reviews .ab-reviews-avg-stars{display:inline-flex!important;gap:3px!important;justify-content:flex-start!important}
 html.ov-v-product #ab-reviews .ab-reviews-score-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:flex-start!important}
 html.ov-v-product #ab-reviews .ab-reviews-score-out,html.ov-v-product #ab-reviews .ab-reviews-based-line{margin:0!important;font:400 14px/1.6 var(--f-texte)!important;color:var(--taupe)!important;text-decoration:none!important}
 html.ov-v-product #ab-reviews .ab-reviews-bar-fill{background:var(--bordeaux)!important}
 html.ov-v-product #ab-reviews .ab-reviews-bar-track{background:var(--sable)!important}
 html.ov-v-product #ab-reviews .ab-reviews-bar-count{color:var(--taupe)!important;font-size:12.5px!important}
-/* bouton = .btn.btn--ghost.btn--sm de la maquette, libelle francais */
-html.ov-v-product #ab-reviews .ab-reviews-write-btn{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-height:42px!important;padding:0 18px!important;margin:0!important;background:transparent!important;color:var(--encre)!important;box-shadow:inset 0 0 0 1px var(--encre)!important;border:0!important;border-radius:var(--rayon)!important;font:500 12px/1.35 var(--f-texte)!important;letter-spacing:.16em!important;text-transform:uppercase!important;transition:background var(--d-2) var(--ease),color var(--d-2) var(--ease),transform var(--d-1) var(--ease)}
-html.ov-v-product #ab-reviews .ab-reviews-write-btn:hover{background:var(--encre)!important;color:var(--ivoire)!important}
-html.ov-v-product #ab-reviews .ab-reviews-write-btn:active{transform:scale(.975)}
+html.ov-v-product #ab-reviews .ab-reviews-write-btn{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-height:40px!important;padding:8px 16px!important;margin:0!important;background:var(--ivoire)!important;color:var(--encre)!important;box-shadow:inset 0 0 0 1px var(--ligne-forte)!important;border:0!important;border-radius:0!important;font:500 13px/1.3 var(--f-texte)!important;letter-spacing:.03em!important;text-transform:none!important;transition:background var(--d-2) var(--ease),color var(--d-2) var(--ease)}
+html.ov-v-product #ab-reviews .ab-reviews-write-btn:hover{background:var(--sable)!important;color:var(--bordeaux)!important;box-shadow:inset 0 0 0 1px var(--bordeaux)!important}
 html.ov-v-product #ab-reviews .ab-reviews-write-btn > span{display:none!important}
 html.ov-v-product #ab-reviews .ab-reviews-write-btn::before{content:"Écrire un avis"}
 html.ov-v-product #ab-reviews .ab-reviews-list{min-width:0}
@@ -100,103 +67,100 @@ html.ov-v-product #ab-reviews .ab-reviews-col-bars{order:2}
 html.ov-v-product #ab-reviews .ab-reviews-col-cta{order:3}
 html.ov-v-product #ab-reviews .ab-reviews-list{order:4}
 html.ov-v-product #ab-reviews .ab-reviews-empty{order:5}
-/* alignement a gauche (le theme centre ses colonnes) */
 html.ov-v-product #ab-reviews .ab-reviews-col,html.ov-v-product #ab-reviews .ab-reviews-hero-title{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;text-align:left!important}
 html.ov-v-product #ab-reviews .ab-reviews-col-bars{align-items:stretch!important}
-/* sans avis : etoiles, texte et bouton de la maquette (« Aucun avis pour le moment… ») */
 html.ov-rev-empty #ab-reviews .ab-reviews-score-out,html.ov-rev-empty #ab-reviews .ab-reviews-based-line,html.ov-rev-empty #ab-reviews .ab-reviews-col-bars,html.ov-rev-empty #ab-reviews .ab-reviews-list{display:none!important}
 html.ov-rev-empty #ab-reviews .ab-reviews-empty{display:block!important;margin:0!important;padding:0!important;font-size:0!important;text-align:left!important}
-html.ov-rev-empty #ab-reviews .ab-reviews-empty::before{content:"Aucun avis pour le moment sur ce bijou.";display:block;font:400 16px/1.6 var(--f-texte);color:var(--encre)}
-html.ov-rev-empty #ab-reviews .ab-reviews-empty::after{content:"Vous l’avez reçu ? Votre avis aidera les prochaines clientes.";display:block;margin-top:12px;font:400 16px/1.6 var(--f-texte);color:var(--taupe)}
+html.ov-rev-empty #ab-reviews .ab-reviews-empty::before{content:"Aucun avis pour le moment sur ce bijou.";display:block;font:400 15px/1.6 var(--f-texte);color:var(--encre)}
+html.ov-rev-empty #ab-reviews .ab-reviews-empty::after{content:"Vous l’avez reçu ? Votre avis aidera les prochaines clientes.";display:block;margin-top:8px;font:400 14.5px/1.6 var(--f-texte);color:var(--taupe)}
 html.ov-rev-empty #ab-reviews .ab-reviews-col-rating{order:1}
 html.ov-rev-empty #ab-reviews .ab-reviews-empty{order:2}
 html.ov-rev-empty #ab-reviews .ab-reviews-col-cta{order:3;margin-top:8px!important}
 @media (min-width:900px){
-  /* titre a gauche, le reste a droite (grille 1fr / 1.4fr de la maquette) */
   html.ov-v-product #ab-reviews{grid-template-columns:1fr 1.4fr;align-items:center;row-gap:12px}
-  /* le titre occupe la hauteur des lignes visibles a droite (4 avec avis, 3 sans) : il est centre sur elles */
   html.ov-v-product #ab-reviews .ab-reviews-hero-title{grid-row:1 / span 4;margin:0!important}
   html.ov-rev-empty #ab-reviews .ab-reviews-hero-title{grid-row:1 / span 3}
   html.ov-v-product #ab-reviews > :not(.ab-reviews-hero-title),html.ov-v-product #ab-reviews .ab-reviews-col{grid-column:2}
 }
 
-/* ---------- Page de commande : vrai formulaire EasyOrders, mise en page « .co » de la maquette ---------- */
-/* un seul en-tete : celui de la maquette en mode commande (le bandeau bordeaux d'EasyOrders est retire) */
+/* ---------- Page de commande (/checkout) : en-tete complet + barre 3 etapes + formulaire EasyOrders ---------- */
 html.ov-is-checkout #__next header:has(> .checkout_header),
 html.ov-is-checkout #__next .checkout_bg_right,html.ov-is-checkout #__next .checkout_bg_left{display:none!important}
 html.ov-is-checkout #__next div.bg-white:has(> .checkout_container){background:transparent!important}
-html.ov-is-checkout #__next .checkout_container{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:var(--s-6)!important;width:100%!important;max-width:var(--max)!important;margin-inline:auto!important;padding:var(--s-6) var(--gouttiere) var(--s-9)!important;background:none!important}
+html.ov-is-checkout #__next .checkout_container{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:var(--s-6)!important;width:100%!important;max-width:var(--max)!important;margin-inline:auto!important;padding:12px var(--gouttiere) var(--s-8)!important;background:none!important}
 html.ov-is-checkout #__next .checkout_container > *{min-width:0}
 html.ov-is-checkout #checkout-form{padding:0!important;margin:0!important;background:transparent!important;font-family:var(--f-texte);color:var(--encre)}
 html.ov-is-checkout #checkout-form > div{max-width:none!important;margin:0!important}
 @media (min-width:960px){
-  html.ov-is-checkout #__next .checkout_container{grid-template-columns:1.2fr 1fr!important;gap:var(--s-8)!important;align-items:start}
-  html.ov-is-checkout #checkout-form{grid-column:1!important;grid-row:1!important}
-  html.ov-is-checkout #ov-co-sum,html.ov-is-checkout #checkout-order-summary{grid-column:2!important;grid-row:1!important}
+  html.ov-is-checkout #__next .checkout_container{grid-template-columns:1.18fr 1fr!important;gap:48px!important;align-items:start}
+  html.ov-is-checkout #ov-co-steps{grid-column:1 / -1!important}
+  html.ov-is-checkout #checkout-form{grid-column:1!important;grid-row:2!important}
+  html.ov-is-checkout #ov-co-sum,html.ov-is-checkout #ov-co-sum-wrap,html.ov-is-checkout #checkout-order-summary{grid-column:2!important;grid-row:2!important}
 }
-/* recapitulatif, titres et liens du theme remplaces par ceux de la maquette (une fois les notres poses) */
 html.ov-co-ready #checkout-order-summary,html.ov-co-ready .checkout_mobile_bottom_summary,html.ov-co-ready .checkout_store_pages,
 html.ov-co-ready .orvya-of-helper,html.ov-co-ready #contact-info-heading{display:none!important}
-/* champs = .field / .input de la maquette */
-html.ov-is-checkout #checkout-form .contact-info-heading > div{margin:0 0 var(--s-5)!important;padding:0!important}
+
+/* Champs du formulaire EasyOrders avec icones integrees */
+html.ov-is-checkout #checkout-form .contact-info-heading > div{margin:0 0 18px!important;padding:0!important}
 html.ov-is-checkout #checkout-form .contact-info-heading > div > div{display:grid;gap:6px}
-html.ov-is-checkout #checkout-form label{display:block!important;margin:0 0 6px!important;font:500 13px/1.3 var(--f-texte)!important;letter-spacing:.04em!important;color:var(--encre)!important}
+html.ov-is-checkout #checkout-form label{display:block!important;margin:0 0 6px!important;font:500 13px/1.3 var(--f-texte)!important;letter-spacing:.01em!important;color:var(--encre)!important}
 html.ov-is-checkout #checkout-form .contact-info-heading > div > div > label{margin:0!important}
 html.ov-is-checkout #checkout-form label[for="phone"]::after{content:" (pour la confirmation)";font-size:smaller;font-weight:400;color:var(--taupe)}
 html.ov-is-checkout #checkout-form .relative.mt-1{margin-top:0!important}
-html.ov-is-checkout #checkout-form .global_input,html.ov-is-checkout #checkout-form .global_textarea{display:block;width:100%!important;height:52px!important;min-height:52px!important;padding:0 16px!important;background:#fff!important;border:1px solid var(--ligne-forte)!important;border-radius:var(--rayon)!important;font:400 16px/1.6 var(--f-texte)!important;color:var(--encre)!important;box-shadow:none!important;outline:none!important;transition:border-color var(--d-2) var(--ease),box-shadow var(--d-2) var(--ease)}
-html.ov-is-checkout #checkout-form .global_textarea{padding:13px 16px!important;line-height:1.5!important;resize:none!important;overflow:hidden}
+html.ov-is-checkout #checkout-form .global_input,html.ov-is-checkout #checkout-form .global_textarea{display:block;width:100%!important;height:48px!important;min-height:48px!important;padding:0 14px 0 42px!important;background-color:#fff!important;background-repeat:no-repeat!important;background-position:14px center!important;background-size:17px 17px!important;border:1px solid var(--ligne-forte)!important;border-radius:0!important;font:400 15px/1.5 var(--f-texte)!important;color:var(--encre)!important;box-shadow:none!important;outline:none!important;transition:border-color var(--d-2) var(--ease),box-shadow var(--d-2) var(--ease)}
+html.ov-is-checkout #checkout-form [name="full_name"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362574F' stroke-width='1.5'%3E%3Ccircle cx='12' cy='8.5' r='3.5'/%3E%3Cpath d='M5 19.5c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5'/%3E%3C/svg%3E")!important}
+html.ov-is-checkout #checkout-form [name="phone"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362574F' stroke-width='1.5'%3E%3Cpath d='M6.5 3.5h3l1.5 4-2 1.3a10 10 0 005.2 5.2l1.3-2 4 1.5v3a2 2 0 01-2.2 2A16 16 0 014.5 5.7a2 2 0 012-2.2z'/%3E%3C/svg%3E")!important}
+html.ov-is-checkout #checkout-form [name="address"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362574F' stroke-width='1.5'%3E%3Cpath d='M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1z'/%3E%3C/svg%3E")!important;padding-top:12px!important;padding-bottom:12px!important;background-position:14px 15px!important;resize:none!important;overflow:hidden}
 html.ov-is-checkout #checkout-form .global_input::placeholder,html.ov-is-checkout #checkout-form .global_textarea::placeholder{color:#757575;opacity:1}
 html.ov-is-checkout #checkout-form .global_input:hover,html.ov-is-checkout #checkout-form .global_textarea:hover{border-color:var(--encre)!important}
-html.ov-is-checkout #checkout-form .global_input:focus,html.ov-is-checkout #checkout-form .global_textarea:focus{border-color:var(--bordeaux)!important;box-shadow:0 0 0 3px rgba(99,0,0,.12)!important}
-/* ville (liste EasyOrders) = select.input de la maquette */
-html.ov-is-checkout #checkout-form .gov_select .select__control{min-height:52px!important;padding:0 4px 0 6px;background:#fff!important;border:1px solid var(--ligne-forte)!important;border-radius:var(--rayon)!important;box-shadow:none!important;cursor:pointer;transition:border-color var(--d-2) var(--ease),box-shadow var(--d-2) var(--ease)}
-html.ov-is-checkout #checkout-form .gov_select .select__control:hover{border-color:var(--encre)!important}
-html.ov-is-checkout #checkout-form .gov_select .select__control--is-focused{border-color:var(--bordeaux)!important;box-shadow:0 0 0 3px rgba(99,0,0,.12)!important}
-html.ov-is-checkout #checkout-form .gov_select .select__single-value,html.ov-is-checkout #checkout-form .gov_select .select__placeholder{font:400 16px/1.6 var(--f-texte)!important;color:var(--encre)!important}
-html.ov-is-checkout #checkout-form .gov_select .select__indicator-separator{display:none!important}
-html.ov-is-checkout #checkout-form .gov_select .select__dropdown-indicator{width:40px;padding:0!important;align-self:stretch;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%231D1D1B' stroke-width='1.5'%3E%3Cpath d='M2 4.5l4 4 4-4'/%3E%3C/svg%3E") no-repeat center}
-html.ov-is-checkout #checkout-form .gov_select .select__dropdown-indicator svg,html.ov-is-checkout #checkout-form .gov_select .select__dropdown-indicator::after,html.ov-is-checkout #checkout-form .gov_select .select__dropdown-indicator::before{display:none!important}
-html.ov-is-checkout #checkout-form .contact-info-heading > div.mb-1{margin-bottom:var(--s-5)!important}
-html.ov-is-checkout #checkout-form .orvya-err{font:400 13px/1.5 var(--f-texte)!important;color:var(--erreur)!important}
-/* bouton = .btn.btn--full de la maquette : « Confirmer ma commande · total » ; il reste dans le formulaire (pas colle en bas) */
-html.ov-is-checkout #checkout-form #checkout-button{position:static!important;margin:28px 0 0!important;padding:0!important;background:transparent!important}
-html.ov-is-checkout #checkout-form button.checkout_buy_now{position:relative;display:block!important;text-align:center;width:100%!important;min-height:52px!important;padding:17px 28px!important;margin:0!important;background:var(--bordeaux)!important;color:var(--ivoire)!important;border:0!important;border-radius:var(--rayon)!important;font:500 13px/1.35 var(--f-texte)!important;letter-spacing:.16em!important;text-transform:uppercase!important;opacity:1!important;transition:background var(--d-2) var(--ease),transform var(--d-1) var(--ease),box-shadow var(--d-2) var(--ease)!important}
-html.ov-is-checkout #checkout-form button.checkout_buy_now:hover{background:var(--bordeaux-700)!important;box-shadow:0 10px 24px -12px rgba(99,0,0,.7)!important}
-html.ov-is-checkout #checkout-form button.checkout_buy_now:active{transform:scale(.975)}
-html.ov-co-ready #checkout-form button.checkout_buy_now::after{content:"\00a0· " var(--ov-total,"")}
+html.ov-is-checkout #checkout-form .global_input:focus,html.ov-is-checkout #checkout-form .global_textarea:focus{border-color:var(--bordeaux)!important;box-shadow:0 0 0 3px rgba(48,5,14,.10)!important}
 
-/* Page de remerciement (/thanks), 2026-11-08 : fond = pied de page (--bordeaux-900), logo dore, Cormorant + Jost.
-   Le bloc EasyOrders (qui envoie l'evenement Purchase) reste monte sous la page, masque par la regle html.ov-view. */
-.ov .thx{background:var(--bordeaux-900);color:var(--ivoire);padding:clamp(40px,7vw,88px) 0 clamp(48px,7vw,96px);border-bottom:1px solid rgba(217,188,134,.1)}
-.ov .thx__head{text-align:center;max-width:620px;margin:0 auto clamp(32px,5vw,56px)}
-.ov .thx__logo{display:block;width:112px;height:auto;margin:0 auto 26px}
-.ov .thx__seal{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 20px;border:1px solid var(--or-clair);border-radius:50%;color:var(--or-clair)}
+html.ov-is-checkout #checkout-form .gov_select .select__control{min-height:48px!important;padding:0 4px 0 34px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362574F' stroke-width='1.5'%3E%3Cpath d='M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z'/%3E%3Ccircle cx='12' cy='10' r='2.2'/%3E%3C/svg%3E") no-repeat 14px center/17px 17px!important;border:1px solid var(--ligne-forte)!important;border-radius:0!important;box-shadow:none!important;cursor:pointer}
+html.ov-is-checkout #checkout-form .gov_select .select__control:hover{border-color:var(--encre)!important}
+html.ov-is-checkout #checkout-form .gov_select .select__control--is-focused{border-color:var(--bordeaux)!important;box-shadow:0 0 0 3px rgba(48,5,14,.10)!important}
+html.ov-is-checkout #checkout-form .gov_select .select__single-value,html.ov-is-checkout #checkout-form .gov_select .select__placeholder{font:400 15px/1.5 var(--f-texte)!important;color:var(--encre)!important}
+html.ov-is-checkout #checkout-form .gov_select .select__indicator-separator{display:none!important}
+html.ov-is-checkout #checkout-form .gov_select .select__dropdown-indicator{width:38px;padding:0!important;align-self:stretch;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%231E100F' stroke-width='1.5'%3E%3Cpath d='M2 4.5l4 4 4-4'/%3E%3C/svg%3E") no-repeat center}
+html.ov-is-checkout #checkout-form .gov_select .select__dropdown-indicator svg,html.ov-is-checkout #checkout-form .gov_select .select__dropdown-indicator::after,html.ov-is-checkout #checkout-form .gov_select .select__dropdown-indicator::before{display:none!important}
+html.ov-is-checkout #checkout-form .contact-info-heading > div.mb-1{margin-bottom:18px!important}
+html.ov-is-checkout #checkout-form .orvya-err{font:400 12.5px/1.5 var(--f-texte)!important;color:var(--erreur)!important}
+
+html.ov-is-checkout #checkout-form #checkout-button{position:static!important;margin:20px 0 0!important;padding:0!important;background:transparent!important}
+html.ov-is-checkout #checkout-form button.checkout_buy_now{position:relative;display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%!important;min-height:50px!important;padding:13px 24px!important;margin:0!important;background:var(--bordeaux)!important;color:var(--ivoire)!important;border:0!important;border-radius:0!important;font:500 14px/1.3 var(--f-texte)!important;letter-spacing:.03em!important;text-transform:none!important;opacity:1!important;transition:background var(--d-2) var(--ease),transform var(--d-1) var(--ease),box-shadow var(--d-2) var(--ease)!important}
+html.ov-is-checkout #checkout-form button.checkout_buy_now::before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7'%3E%3Crect x='5' y='10' width='14' height='10' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 018 0v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7'%3E%3Crect x='5' y='10' width='14' height='10' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 018 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
+html.ov-is-checkout #checkout-form button.checkout_buy_now:hover{background:var(--bordeaux-700)!important;box-shadow:0 8px 22px -10px rgba(48,5,14,.6)!important}
+html.ov-is-checkout #checkout-form button.checkout_buy_now:active{transform:scale(.98)}
+html.ov-co-ready #checkout-form button.checkout_buy_now::after{content:"\00a0· " var(--ov-total,"") " →"}
+
+/* Page de remerciement (/thanks) */
+.ov .thx{background:var(--bordeaux-900);color:var(--ivoire);padding:clamp(40px,7vw,80px) 0 clamp(48px,7vw,88px);border-bottom:1px solid rgba(217,188,134,.1)}
+.ov .thx__head{text-align:center;max-width:620px;margin:0 auto clamp(32px,5vw,52px)}
+.ov .thx__logo{display:block;width:112px;height:auto;margin:0 auto 24px}
+.ov .thx__seal{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;border:1px solid var(--or-clair);border-radius:50%;color:var(--or-clair)}
 .ov .thx__seal svg{width:22px;height:22px}
 .ov .thx .eyebrow{color:var(--or-clair);margin-bottom:10px}
 .ov .thx__title{margin:0 0 14px;font:400 var(--t-h2)/1.08 var(--f-display);color:var(--ivoire)}
-.ov .thx__lede{margin:0;color:rgba(255,252,239,.8);font-size:var(--t-md);line-height:1.6}
+.ov .thx__lede{margin:0;color:rgba(255,255,255,.82);font-size:var(--t-md);line-height:1.6}
 .ov .thx__grid{display:grid;gap:20px;max-width:1040px;margin:0 auto}
-/* 2026-11-15 : sans min-width:0, la colonne prenait la largeur du titre + pastille de statut (insecables) : page plus large que le telephone */
 .ov .thx__grid > *{min-width:0}
 @media (min-width:900px){.ov .thx__grid{grid-template-columns:1fr 1fr;gap:28px;align-items:start}}
 .ov .thx h2{margin:0;font:400 var(--t-h3)/1.2 var(--f-display)}
-.ov .thx__panel{padding:clamp(22px,3vw,32px);border:1px solid rgba(217,188,134,.24);border-radius:var(--rayon)}
+.ov .thx__panel{padding:clamp(22px,3vw,32px);border:1px solid rgba(217,188,134,.24);border-radius:0}
 .ov .thx__panel h2{margin-bottom:22px;color:var(--ivoire)}
 .ov .thx__steps{display:grid;gap:22px;margin:0;padding:0;list-style:none}
 .ov .thx__steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px}
 .ov .thx__num{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--or-clair);border-radius:50%;color:var(--or-clair);font:500 13px/1 var(--f-texte)}
 .ov .thx__steps strong{display:block;margin:6px 0 4px;font-weight:500;color:var(--ivoire)}
-.ov .thx__steps p{margin:0;color:rgba(255,252,239,.74);font-size:var(--t-sm);line-height:1.6}
+.ov .thx__steps p{margin:0;color:rgba(255,255,255,.74);font-size:var(--t-sm);line-height:1.6}
 .ov .thx__tel{color:var(--ivoire);white-space:nowrap}
-.ov .thx__help{margin:24px 0 0;padding-top:18px;border-top:1px solid rgba(217,188,134,.18);color:rgba(255,252,239,.74);font-size:var(--t-sm);line-height:1.6}
+.ov .thx__help{margin:24px 0 0;padding-top:18px;border-top:1px solid rgba(217,188,134,.18);color:rgba(255,255,255,.74);font-size:var(--t-sm);line-height:1.6}
 .ov .thx__help a,.ov .thx__cta .link-u{color:var(--or-clair)}
 .ov .thx__help a:hover,.ov .thx__cta .link-u:hover{color:var(--ivoire)}
-.ov .thx__card{padding:clamp(22px,3vw,32px);background:var(--ivoire);color:var(--encre);border-radius:var(--rayon);box-shadow:var(--ombre-2)}
+.ov .thx__card{padding:clamp(22px,3vw,32px);background:var(--ivoire);color:var(--encre);border-radius:0;box-shadow:var(--ombre-2)}
 .ov .thx__card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:8px}
-.ov .thx__status{padding:4px 10px;border:1px solid var(--ligne-forte);border-radius:999px;color:var(--taupe);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.ov .thx__status{padding:4px 10px;border:1px solid var(--ligne-forte);border-radius:0;color:var(--taupe);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .ov .thx__line{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ligne)}
-.ov .thx__line img{width:56px;height:70px;object-fit:cover;border-radius:var(--rayon);background:var(--sable)}
+.ov .thx__line img{width:56px;height:66px;object-fit:cover;border-radius:0;background:var(--sable)}
 .ov .thx__name{font:400 18px/1.25 var(--f-display)}
 .ov .thx__qty{margin-top:4px;color:var(--taupe);font-size:var(--t-sm)}
 .ov .thx__price{white-space:nowrap;font-size:var(--t-sm)}
@@ -206,44 +170,13 @@ html.ov-co-ready #checkout-form button.checkout_buy_now::after{content:"\00a0· 
 .ov .thx__free{color:var(--ok)}
 .ov .thx__total{margin-top:2px;padding-top:11px;border-top:1px solid var(--ligne);font-size:var(--t-base);font-weight:500}
 .ov .thx__ship{margin-top:20px;padding-top:18px;border-top:1px solid var(--ligne)}
-.ov .thx__ship h3{margin:0 0 8px;font:500 var(--t-xs)/1.4 var(--f-texte);letter-spacing:.2em;text-transform:uppercase;color:var(--bordeaux)}
+.ov .thx__ship h3{margin:0 0 8px;font:500 11px/1.4 var(--f-texte);letter-spacing:.2em;text-transform:uppercase;color:var(--bordeaux)}
 .ov .thx__ship p{margin:0;color:var(--taupe);font-size:var(--t-sm);line-height:1.7;overflow-wrap:anywhere}
 .ov .thx__cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 28px;margin-top:clamp(32px,5vw,52px)}
-@media (max-width:520px){.ov .thx__cta .btn{width:100%}.ov .thx__line{grid-template-columns:48px 1fr auto}.ov .thx__line img{width:48px;height:60px}}
+@media (max-width:520px){.ov .thx__cta .btn{width:100%}.ov .thx__line{grid-template-columns:48px 1fr auto}.ov .thx__line img{width:48px;height:56px}}
 
-/* Collection, en-tete (2026-11-19) : sur ordinateur, l'arc etroit (280 px) laissait un grand vide au milieu et le texte
-   colle en bas. Texte + onglets forment une colonne centree verticalement ; la photo devient un arc large (comme le hero
-   de l'accueil). Telephone : memes espacements qu'avant (onglets a 48 px du texte, 24 px avant la barre de tri). */
-.ov .coll-hero>div{min-width:0}
-.ov .coll-hero{padding-bottom:var(--s-5)}
-.ov .coll-hero .cat-tabs{margin:var(--s-7) 0 0}
-@media (min-width:900px){
-  .ov .coll-hero{grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:var(--s-8);align-items:center;padding-block:var(--s-5) var(--s-7)}
-  .ov .coll-hero .arch{width:100%;max-width:520px;justify-self:end;aspect-ratio:5/4;border-radius:50% 50% 0 0/62.5% 62.5% 0 0}
-  .ov .coll-hero .lead{max-width:40ch}
-  .ov .coll-hero .cat-tabs{flex-wrap:wrap;overflow:visible;margin-top:var(--s-6)}
-}
-
-/* ---------- Fiche produit sur telephone : version equilibree (v1.1.17, proprietaire 2026-11-19) ----------
-   Meme ordre que d'habitude (categorie, titre, prix, description, pictos, boutons) ; seulement moins de vide :
-   photo carree, ecarts et titre un peu reduits. L'ordinateur (>= 960px) ne change pas. */
-@media (max-width:959px){
-  html.ov-v-product .ov .crumbs{margin-bottom:var(--s-4)}
-  .ov .pdp{gap:var(--s-5);padding-block:var(--s-2) var(--s-8)}
-  .ov .pdp .g-slide{aspect-ratio:1/1}
-  .ov .pdp .g-dots{margin-top:var(--s-3)}
-  .ov .pdp__info .eyebrow{margin-bottom:var(--s-2)}
-  .ov .pdp__title{font-size:clamp(1.875rem,1.6rem + 1.4vw,2.25rem);line-height:1.08}
-  .ov .pdp__price{margin-top:var(--s-3)}
-  .ov .pdp__desc{margin-top:var(--s-4);line-height:1.7}
-  .ov .pdp__meta{margin-top:var(--s-4)}
-  .ov .pdp__buy{margin-top:var(--s-5)}
-  .ov .pdp__assure,.ov .pdp__accs{margin-top:var(--s-5)}
-}
-
-/* ---------- Pages juridiques, bandeau cookies, case CGV (2026-11-19, audit juridique) ---------- */
-/* information a completer par la proprietaire : visible, jamais inventee */
-.ov .ov-ph{background:#FFE9A8;color:var(--encre);padding:0 4px;border-radius:2px;font-weight:500}
+/* Pages juridiques, bandeau cookies, case CGV */
+.ov .ov-ph{background:#FFE9A8;color:var(--encre);padding:0 4px;border-radius:0;font-weight:500}
 .ov .prose ol{list-style:decimal;padding-left:1.4em}
 .ov .prose ol li+li{margin-top:6px}
 .ov .prose ul li+li{margin-top:6px}
@@ -258,10 +191,8 @@ html.ov-co-ready #checkout-form button.checkout_buy_now::after{content:"\00a0· 
 .ov .ov-note{margin-top:var(--s-3);font-size:13px;color:var(--taupe)}
 .ov .footer .ov-linkbtn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .ov .footer .ov-linkbtn:hover{color:var(--ivoire)}
-.ov .footer__grid ul+ul{margin-top:12px}
-/* bandeau cookies : en bas, au-dessus du reste (sauf messages), refuser et accepter de meme poids */
 .ov.ov-cc{background:none;overflow:visible;position:fixed;z-index:110;left:0;right:0;bottom:0;padding:0 var(--gouttiere) calc(var(--s-4) + env(safe-area-inset-bottom));pointer-events:none}
-.ov .ov-cc__box{pointer-events:auto;max-width:640px;max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--ivoire);color:var(--encre);border:1px solid var(--ligne);box-shadow:var(--ombre-2);padding:var(--s-5);animation:ov-rise var(--d-3) var(--ease-lux) both}
+.ov .ov-cc__box{pointer-events:auto;max-width:640px;max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--ivoire);color:var(--encre);border:1px solid var(--ligne);border-radius:0;box-shadow:var(--ombre-2);padding:var(--s-5);animation:ov-vtIn var(--d-3) var(--ease-lux) both}
 .ov .ov-cc__t{font:500 1.5rem/1.2 var(--f-display);margin-bottom:var(--s-2)}
 .ov .ov-cc__p{font-size:14px;line-height:1.65;color:#3b3430}
 .ov .ov-cc__prefs{margin-top:var(--s-3);border-top:1px solid var(--ligne)}
@@ -270,41 +201,28 @@ html.ov-co-ready #checkout-form button.checkout_buy_now::after{content:"\00a0· 
 .ov .ov-cc__prefs .check.is-off{cursor:default;opacity:.75}
 .ov .ov-cc__prefs .muted{font-size:13px}
 .ov .ov-cc__btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin-top:var(--s-4)}
-.ov .ov-cc__btns .btn{min-height:46px;padding:10px 12px;font-size:12px;letter-spacing:.12em}
+.ov .ov-cc__btns .btn{min-height:44px;padding:10px 12px;font-size:12.5px}
 .ov .ov-cc__btns [data-cc=custom],.ov .ov-cc__btns [data-cc=save]{grid-column:1/-1;order:3}
 @media (min-width:640px){.ov .ov-cc__btns{grid-template-columns:repeat(3,1fr)}.ov .ov-cc__btns [data-cc=custom],.ov .ov-cc__btns [data-cc=save]{grid-column:auto;order:0}}
-/* case d'acceptation des CGV (page de commande) */
-.ov .ov-cgv{align-items:flex-start;margin-top:var(--s-5);font-size:14px;line-height:1.55}
-.ov .ov-cgv input{margin-top:1px}
+.ov .ov-cgv{align-items:flex-start;margin-top:18px;font-size:13.5px;line-height:1.55}
+.ov .ov-cgv input{margin-top:2px}
 .ov .ov-cgv.has-error input{border-color:var(--erreur);box-shadow:0 0 0 3px rgba(179,38,30,.15)}
 .ov .ov-cgv__err{margin-top:6px;color:var(--erreur);font-size:13px}
-/* la grille des pages d'aide ne doit jamais s'elargir a cause d'un tableau (il defile dans son cadre) */
 .ov .info>*{min-width:0}
-/* le formulaire EasyOrders impose ses propres regles aux label/input : la case CGV garde sa mise en ligne */
-html.ov-is-checkout #checkout-form label.check.ov-cgv,.ov label.check.ov-cgv{display:flex!important;flex-direction:row;align-items:flex-start;gap:12px;margin:var(--s-5) 0 0!important;font:400 14px/1.55 var(--f-texte)!important;letter-spacing:0!important}
-.ov label.check.ov-cgv input{width:20px!important;height:20px!important;min-width:20px;padding:0!important}
+html.ov-is-checkout #checkout-form label.check.ov-cgv,.ov label.check.ov-cgv{display:flex!important;flex-direction:row;align-items:flex-start;gap:10px;margin:18px 0 0!important;font:400 13.5px/1.55 var(--f-texte)!important;letter-spacing:0!important}
+.ov label.check.ov-cgv input{width:18px!important;height:18px!important;min-width:18px;padding:0!important}
 .ov label.check.ov-cgv>span{flex:1;min-width:0}
 
-/* Cartes produit : ajout rapide = petite pastille ronde (sac) en bas a droite de la photo, sur tous les ecrans.
-   Le cadre .card__fig contient photo + coeur + sac : le sac reste sur la photo et ne couvre plus le nom ni le prix. */
-.ov .card__fig{position:relative}
-.ov .card__quick{left:auto;right:10px;bottom:10px;width:40px;height:40px;min-height:40px;padding:0;gap:0;border-radius:50%;opacity:1;transform:none;background:rgba(255,252,239,.88);color:var(--encre);box-shadow:0 2px 10px rgba(29,29,27,.12)}
-.ov .card__quick span{display:none}
-.ov .card__quick svg{width:18px;height:18px}
-.ov .card__quick:active,.ov .fav:active{transform:scale(.88)}
-.ov .card__quick.is-done{background:var(--ok);color:#fff}
-@media (hover:hover) and (pointer:fine){.ov .card__quick:hover{background:var(--bordeaux);color:var(--ivoire)}}
-/* telephones : pastilles un peu plus petites (photo d'environ 170 px de large), zone de toucher gardee a 44 px */
-@media (max-width:599px){
-  .ov .card .fav{top:8px;right:8px;width:36px;height:36px}
-  .ov .card__quick{right:8px;bottom:8px;width:36px;height:36px;min-height:36px}
-  .ov .card .fav svg,.ov .card__quick svg{width:17px;height:17px}
-  .ov .card .fav::before,.ov .card__quick::before{content:"";position:absolute;inset:-4px}
-}
-/* Vitesse (2026-11-20, PageSpeed mobile) : la grande photo de chaque page (hero de l'accueil, photo principale de la fiche
-   produit, arche des collections) est visible des son premier affichage. Avant, elle partait d'une opacite 0 (fondu de
-   la maquette, ou classe is-loaded posee par ce fichier JS) : Google comptait l'affichage seulement a la fin du fondu, soit
-   apres le chargement du design et de l'application (LCP 8 a 11 s). Le leger mouvement d'arrivee (zoom, montee) reste. */
-.ov .hero-in-media .arch{animation-name:ov-archRise}
-@keyframes ov-archRise{0%{transform:translateY(40px)}}
-.ov .hero__media img.fade-img,.ov img.pdp-main,.ov .coll-hero .arch img.fade-img{opacity:1;transition:none}
+/* LCP images visibles immediatement */
+.ov .hero__bg img,.ov img.pdp-main,.ov .coll-banner__bg img{opacity:1;transition:none}
+
+/* 2026-12 : fil d Ariane, icone maison et texte sur une ligne */
+.ov .crumbs a{display:inline-flex;align-items:center;gap:6px}
+/* 2026-12 : textes d exemple gris (le theme les colorait), ville = champ libre avec icone de lieu */
+html.ov-is-checkout #checkout-form input::placeholder,html.ov-is-checkout #checkout-form textarea::placeholder{color:#8A817A!important;opacity:1!important}
+html.ov-is-checkout #checkout-form [name="government"]{padding-left:42px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362574F' stroke-width='1.5'%3E%3Cpath d='M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z'/%3E%3Ccircle cx='12' cy='10' r='2.2'/%3E%3C/svg%3E") no-repeat 14px center/17px 17px!important}
+/* 2026-12 : photo du hero (Soul 2.0) : le pendentif est en bas de l image, on cadre plus bas sur ordinateur */
+.ov .hero__bg img{object-position:center 60%}
+@media (min-width:900px){.ov .hero__bg{inset:0 0 0 32%}.ov .hero__bg img{object-position:center 100%}}
+/* 2026-12 : telephone, « A porter ensemble » masque pour garder le prix et le bouton juste sous la photo */
+@media (max-width:959px){.ov .pdp-pair{display:none}}
