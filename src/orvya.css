@@ -226,3 +226,19 @@ html.ov-is-checkout #checkout-form [name="government"]{padding-left:42px!importa
 @media (min-width:900px){.ov .hero__bg{inset:0 0 0 32%}.ov .hero__bg img{object-position:center 100%}}
 /* 2026-12 : telephone, « A porter ensemble » masque pour garder le prix et le bouton juste sous la photo */
 @media (max-width:959px){.ov .pdp-pair{display:none}}
+
+/* ===== 2026-12 v2.0.1 : logo noir, en-tete blanc plein, « Commander maintenant » bouton principal ===== */
+/* logo : meme image, seulement rendue noire (#000) */
+.ov .header .logo img{filter:brightness(0)}
+/* en-tete : blanc plein, sans flou ni ombre, identique pendant le defilement */
+.ov .header,.ov .header.is-scrolled,html.ov-hdr-fix .ov .header{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-bottom-color:var(--ligne)}
+/* « Ajouter au panier » : secondaire, contour bordeaux */
+.ov .pdp__buy .btn[data-padd]{background:#fff;color:var(--bordeaux);box-shadow:inset 0 0 0 1px var(--bordeaux)}
+.ov .pdp__buy .btn[data-padd]:hover{background:var(--sable);color:var(--bordeaux);box-shadow:inset 0 0 0 1px var(--bordeaux)}
+/* « Commander maintenant » : principal, bordeaux plein + reflet lumineux qui traverse le bouton */
+.ov .btn[data-buy]{overflow:hidden;isolation:isolate;background:var(--bordeaux);color:#fff;box-shadow:none;font-weight:500;letter-spacing:.04em;transition:background var(--d-2) var(--ease),box-shadow var(--d-2) var(--ease),transform var(--d-1) var(--ease)}
+.ov .btn[data-buy]::after{content:"";position:absolute;inset:0 auto 0 0;width:45%;z-index:-1;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,236,205,.07) 30%,rgba(255,244,226,.22) 50%,rgba(255,236,205,.07) 70%,rgba(255,255,255,0) 100%);transform:translateX(-110%);animation:ov-shimmer 3.6s cubic-bezier(.45,.05,.35,1) infinite}
+.ov .btn[data-buy]:hover{background:var(--bordeaux-700);color:#fff;box-shadow:0 10px 24px -12px rgba(48,5,14,.7),inset 0 0 0 1px rgba(255,236,205,.18)}
+.ov .btn[data-buy]:active{transform:scale(.985)}
+@keyframes ov-shimmer{0%{transform:translateX(-110%)}55%,100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.ov .btn[data-buy]::after{animation:none;display:none}}
