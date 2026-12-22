@@ -63,10 +63,16 @@ function scopeMockupCss(css) {
 }
 
 (async () => {
-  const html = fs.readFileSync(MOCKUP, 'utf8');
-  const mockCss = html.match(/<style>([\s\S]*?)<\/style>/)[1];
   const own = fs.readFileSync(path.join(__dirname, 'src', 'orvya.css'), 'utf8');
-  const css = csso.minify(scopeMockupCss(mockCss) + '\n' + own, { restructure: false, comments: false }).css;
+  let css;
+  if (fs.existsSync(MOCKUP)) {
+    const mockCss = fs.readFileSync(MOCKUP, 'utf8').match(/<style>([\s\S]*?)<\/style>/)[1];
+    css = csso.minify(scopeMockupCss(mockCss) + '\n' + own, { restructure: false, comments: false }).css;
+  } else {
+    // 2026-12-22 : la maquette n est plus sur le disque ; src/mockup.min.css = sa feuille deja limitee a .ov et minifiee,
+    // extraite de dist v2.0.2 (identique a l octet pres a ce que produisait la maquette)
+    css = fs.readFileSync(path.join(__dirname, 'src', 'mockup.min.css'), 'utf8') + csso.minify(own, { restructure: false, comments: false }).css;
+  }
   fs.writeFileSync(path.join(__dirname, 'dist', 'orvya.min.css'), css);
   // gabarits partages (src/shell.js) + comportements (src/orvya.js), dans une seule portee
   const shellSrc = fs.readFileSync(path.join(__dirname, 'src', 'shell.js'), 'utf8');

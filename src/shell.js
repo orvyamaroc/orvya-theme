@@ -9,9 +9,14 @@ var OVS = (function () {
     WA: WA,
     WA_TRACK: WA + '?text=' + encodeURIComponent('Bonjour, je souhaite suivre ma commande.'),
     LOGO: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.0.2/assets/orvya-logo-30050e.webp',
-    HERO: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.0.0/assets/orvya-hero-2026-12-1600.webp',
-    HERO_768: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.0.0/assets/orvya-hero-2026-12-768.webp',
-    HERO_SIZES: '(min-width: 900px) 72vw, 100vw',
+    // 2026-12-22 : nouvelle photo du hero (« Hero Image.jpg » du dossier projet), non retournee, cadree serree sur les bijoux,
+    // photo entiere sur ordinateur, fond de la photo prolonge a gauche pour le texte (tools/hero-2026-12-22.py). La photo du 2026-12-08 reste pour « À porter ensemble » (fiche produit).
+    HERO: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-1600.webp',
+    HERO_SRCSET: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-1000.webp 1000w, https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-1600.webp 1600w, https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-2400.webp 2400w',
+    HERO_SIZES: '100vw',
+    // Telephone et tablette (< 1024 px) : gros plan vertical sur les bijoux (meme photo, recadree).
+    HERO_M_SRCSET: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-m-720.webp 720w, https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-m-1040.webp 1040w',
+    PAIR: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.0.0/assets/orvya-hero-2026-12-1600.webp',
     CATS: {
       bijoux: { name: 'Tous les bijoux', img: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v1.1.12/assets/orvya-categorie-bijoux-800x1000.webp' },
       bagues: { name: 'Bagues', img: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v1.1.12/assets/orvya-categorie-bagues-800x1000.webp' },
@@ -97,19 +102,18 @@ var OVS = (function () {
 
   S.hero = function () {
     return '<section class="hero">' +
-      '<div class="hero__bg"><img src="' + S.HERO + '" srcset="' + S.HERO_768 + ' 768w, ' + S.HERO + ' 1600w" sizes="' + S.HERO_SIZES + '" alt="Femme portant un collier doré à pendentif rond et des puces d’oreilles dorées" fetchpriority="high" decoding="sync"></div>' +
+      '<div class="hero__bg"><picture><source media="(max-width: 1023px)" srcset="' + S.HERO_M_SRCSET + '" sizes="100vw" width="1040" height="1512"><img src="' + S.HERO + '" srcset="' + S.HERO_SRCSET + '" sizes="' + S.HERO_SIZES + '" width="1600" height="700" alt="Femme souriante portant des colliers, des bagues et des créoles dorés" fetchpriority="high" decoding="sync"></picture></div>' +
       '<div class="wrap hero__grid"><div class="hero__text">' +
       '<p class="eyebrow hero-in" style="--d:0">Acier inoxydable · finition dorée</p>' +
       '<h1 class="display hero-in" style="--d:1">L’éclat qui<br>vous <em>ressemble</em></h1>' +
       '<p class="lead hero-in" style="--d:2">Des créations élégantes et intemporelles pour sublimer chaque instant de votre vie.</p>' +
-      '<div class="hero__cta hero-in" style="--d:3"><a class="btn" href="/collections/bijoux">Découvrir la collection ' + I.arrow + '</a>' +
-      '<a class="btn btn--ghost" href="#ov-collections">Trouver le bijou parfait</a></div></div></div></section>';
+      '<div class="hero__cta hero-in" style="--d:3"><a class="btn" href="/collections/bijoux">Découvrir la collection ' + I.arrow + '</a></div></div></div></section>';
   };
 
   S.preload = function () {
-    var js = '!function(d){var p=location.pathname;function pre(h,s,z){var l=d.createElement("link");l.rel="preload";l.as="image";l.href=h;' +
+    var js = '!function(d){var p=location.pathname;function pre(h,s,z,m){var l=d.createElement("link");l.rel="preload";l.as="image";l.href=h;if(m)l.media=m;' +
       'if(s){l.setAttribute("imagesrcset",s);l.setAttribute("imagesizes",z)}l.setAttribute("fetchpriority","high");d.head.appendChild(l)}' +
-      'if(p==="/")pre("' + S.HERO + '","' + S.HERO_768 + ' 768w, ' + S.HERO + ' 1600w","' + S.HERO_SIZES + '");' +
+      'if(p==="/"){pre("' + S.HERO + '","' + S.HERO_SRCSET + '","' + S.HERO_SIZES + '","(min-width: 1024px)");pre("' + S.HERO_M_SRCSET.split(' ')[0] + '","' + S.HERO_M_SRCSET + '","100vw","(max-width: 1023px)")}' +
       'else if(p.indexOf("/products/")===0){var o=d.querySelector(\'meta[property="og:image"]\'),u=o&&o.getAttribute("content");if(u&&/^https:\\/\\//.test(u))pre(u)}}(document);';
     return '<script async src="data:text/javascript;base64,' + Buffer.from(js, 'utf8').toString('base64') + '"></script>';
   };

@@ -376,7 +376,7 @@
             '<button class="g-zoom-btn" data-zoom-toggle aria-label="Agrandir la photo">' + I.expand + '</button></div>' +
             (many ? '<div class="g-dots" role="tablist" aria-label="Choisir une photo">' + slides.map(function (s, i) { return '<button role="tab" aria-label="Photo ' + (i + 1) + '" class="' + (i === 0 ? 'is-on' : '') + '" data-goto="' + i + '"></button>'; }).join('') + '</div>' : '') +
           '</div></div>' +
-        '<div class="pdp-pair"><div class="pdp-pair__img">' + img(OVS.HERO, 'À porter ensemble') + '</div>' +
+        '<div class="pdp-pair"><div class="pdp-pair__img">' + img(OVS.PAIR, 'À porter ensemble') + '</div>' +
           '<div class="pdp-pair__body"><h3>À porter <em>ensemble</em></h3><p>Associez ce bijou avec d’autres pièces de notre collection pour un look unique.</p>' +
           '<a class="btn btn--ghost btn--sm" href="/collections/' + (p.catSlug || 'bijoux') + '">Découvrir la collection ' + I.arrow + '</a></div></div></div>' +
       '<div class="pdp__info"><p class="eyebrow">' + esc(p.cat) + '</p><h1 class="pdp__title">' + esc(p.name) + '</h1>' +

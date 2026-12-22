@@ -278,3 +278,42 @@ html.ov-is-checkout #checkout-form [name="government"]{padding-left:42px!importa
 /* En-tetes de section : sur petit ecran le lien « Voir toutes les ... » passe sous le titre au lieu de depasser a droite */
 .ov .section-head > *{min-width:0}
 @media (max-width:480px){.ov .section-head{flex-wrap:wrap;row-gap:12px}}
+
+/* ===== 2026-12-22 v2.1.0 : hero, nouvelle photo ===== */
+/* Ordinateur (>= 1024 px) : la photo d origine entiere (bras compris, aucun fondu sur le modele), modele a droite ; a gauche
+   le fond de la photo continue, sans transition visible (tools/hero-2026-12-22.py). Le texte se pose sur ce fond, en bas a
+   gauche, sous le bras. Telephone et tablette : gros plan vertical sur les bijoux, la photo remplit le hero et le texte est
+   pose dessus, en bas, sur la robe bordeaux (voile bordeaux de la couleur de la robe pour la lisibilite). */
+/* Telephone/tablette : la photo garde ses proportions (rien n est coupe), le texte commence sous les colliers (84,6 % de la largeur) */
+.ov .hero{display:flex;align-items:flex-end;min-height:calc(84.6vw + 290px);background:#38040C}
+.ov .hero__bg{position:absolute;inset:0 0 auto;width:auto;height:auto;aspect-ratio:1040/1512;background:#38040C;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,#000 84%,transparent 100%)}
+.ov .hero__bg picture{display:block;height:100%}
+.ov .hero__bg img{object-position:60% 0}
+.ov .hero__bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(56,4,12,0) 50%,rgba(56,4,12,.5) 66%,rgba(48,4,11,.86) 100%)}
+.ov .hero__grid{display:block;width:100%}
+.ov .hero__text{margin:0;padding-block:0 30px}
+.ov .hero__text .eyebrow{display:none;color:rgba(255,255,255,.85)}
+.ov .hero__text .display,.ov .hero__text .display em{color:#fff}
+.ov .hero__text .lead{color:rgba(255,255,255,.88);margin-top:10px;font-size:15px}
+.ov .hero__cta{margin-top:20px}
+.ov .hero__cta .btn{background:#fff;color:var(--bordeaux)}
+@media (min-width:600px) and (max-width:1023px){.ov .hero{min-height:calc(84.6vw + 380px)}.ov .hero__text{padding-block:0 48px}.ov .hero__text .eyebrow{display:block}.ov .hero__cta{align-items:flex-start}}
+@media (min-width:1024px){
+  .ov .hero{min-height:0;height:clamp(440px,43.73vw,820px);background:#E4E4E4}
+  .ov .hero__bg{inset:0;height:100%;aspect-ratio:auto;background:#E4E4E4;-webkit-mask-image:none;mask-image:none}
+  .ov .hero__bg img{object-position:100% 0}
+  .ov .hero__bg::after{content:none}
+  .ov .hero__text{max-width:min(560px,48%);padding-block:0 clamp(36px,4vw,64px)}
+  .ov .hero__text .eyebrow{display:block;color:var(--bordeaux)}
+  .ov .hero__text .display{font-size:clamp(44px,4.3vw,76px)}
+  .ov .hero__text .display{color:var(--encre)}
+  .ov .hero__text .display em{color:var(--bordeaux)}
+  .ov .hero__text .lead{color:var(--taupe);margin-top:14px;font-size:var(--t-md)}
+  .ov .hero__cta{margin-top:24px;align-items:flex-start}
+  .ov .hero__cta .btn{background:var(--bordeaux);color:var(--ivoire)}
+}
+
+/* Telephone : le menu mobile d EasyOrders (cache hors ecran, remplace par le notre) projetait une ombre grise sur le bord gauche */
+html.ov-on .ab-mobile-menu{box-shadow:none!important}
+/* Accueil : le <main> vide d EasyOrders (sections remplacees par les notres) gardait 80 px de marge blanche avant le pied de page */
+html.ov-on.ov-home .app_container > main.mx-auto{padding-block:0!important}
