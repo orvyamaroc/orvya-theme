@@ -388,7 +388,7 @@
       (earrings ? '<p class="pdp__alert">Pour des raisons d’hygiène, les boucles d’oreilles sont reprises uniquement si elles n’ont pas été portées et si leur protection d’hygiène est intacte.</p>' : '') +
       '<div class="assure pdp__assure"><div>' + I.truck + '<div><strong>Livraison offerte</strong><span>Partout au Maroc</span></div></div><div>' + I.cash + '<div><strong>Paiement à la livraison</strong><span>En espèces, sans frais</span></div></div>' +
       '<div>' + I.swap + '<div><strong>Retours sous 7 jours</strong><span>Bijou non porté</span></div></div><div>' + I.shield + '<div><strong>Garantie 2 ans</strong><span>Sur la finition dorée</span></div></div></div>' +
-      '<div class="pdp__accs">' + acc('Détails', '<ul>' + p.details.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>', true) +
+      '<div class="pdp__accs">' + acc('Détails', '<ul>' + p.details.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>') +
       acc('Entretien &amp; conseils', '<p>Pour préserver l’éclat de votre bijou, rangez-le à l’abri de l’humidité et évitez le contact direct avec le parfum et les crèmes.</p><p>Une hésitation ? <a class="link-u" href="' + WA + '" target="_blank" rel="noopener">Écrivez-nous sur WhatsApp</a>.</p>') +
       acc('Livraison &amp; retours', '<p>Livraison offerte partout au Maroc en 2 à 4 jours ouvrés après confirmation par téléphone. Paiement en espèces à la livraison.</p>' + retours) +
       acc('Garantie', '<p>Garantie 2 ans : si la finition dorée se dégrade dans des conditions d’utilisation normales, nous échangeons votre bijou gratuitement.</p>') +

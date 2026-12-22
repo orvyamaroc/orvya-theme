@@ -14,6 +14,7 @@ var OVS = (function () {
     HERO: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-1600.webp',
     HERO_SRCSET: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-1000.webp 1000w, https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-1600.webp 1600w, https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-2400.webp 2400w',
     HERO_SIZES: '100vw',
+    HERO_BASE: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-',
     // Telephone et tablette (< 1024 px) : gros plan vertical sur les bijoux (meme photo, recadree).
     HERO_M_SRCSET: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-m-720.webp 720w, https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.1.0/assets/orvya-hero-2026-12-22-m-1040.webp 1040w',
     PAIR: 'https://cdn.jsdelivr.net/gh/orvyamaroc/orvya-theme@v2.0.0/assets/orvya-hero-2026-12-1600.webp',
@@ -113,7 +114,8 @@ var OVS = (function () {
   S.preload = function () {
     var js = '!function(d){var p=location.pathname;function pre(h,s,z,m){var l=d.createElement("link");l.rel="preload";l.as="image";l.href=h;if(m)l.media=m;' +
       'if(s){l.setAttribute("imagesrcset",s);l.setAttribute("imagesizes",z)}l.setAttribute("fetchpriority","high");d.head.appendChild(l)}' +
-      'if(p==="/"){pre("' + S.HERO + '","' + S.HERO_SRCSET + '","' + S.HERO_SIZES + '","(min-width: 1024px)");pre("' + S.HERO_M_SRCSET.split(' ')[0] + '","' + S.HERO_M_SRCSET + '","100vw","(max-width: 1023px)")}' +
+      // adresse commune des photos ecrite une seule fois (le head code EasyOrders est limite a ~58,8 Ko)
+      'if(p==="/"){var b="' + S.HERO_BASE + '";pre(b+"1600.webp",b+"1000.webp 1000w, "+b+"1600.webp 1600w, "+b+"2400.webp 2400w","100vw","(min-width: 1024px)");pre(b+"m-720.webp",b+"m-720.webp 720w, "+b+"m-1040.webp 1040w","100vw","(max-width: 1023px)")}' +
       'else if(p.indexOf("/products/")===0){var o=d.querySelector(\'meta[property="og:image"]\'),u=o&&o.getAttribute("content");if(u&&/^https:\\/\\//.test(u))pre(u)}}(document);';
     return '<script async src="data:text/javascript;base64,' + Buffer.from(js, 'utf8').toString('base64') + '"></script>';
   };
