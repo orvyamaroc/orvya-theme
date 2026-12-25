@@ -119,12 +119,16 @@ var OVS = (function () {
     return '<script async src="data:text/javascript;base64,' + Buffer.from(js, 'utf8').toString('base64') + '"></script>';
   };
 
+  /* Fiche produit : la photo principale est posee tout de suite, au bon endroit, sans attendre le script du theme (mobile). */
+  S.EARLY = 'var o=d.querySelector(\'meta[property="og:image"]\');if(v==="product"&&o)t.insertAdjacentHTML("beforeend",\'<main class="ov-page ov-pre" id="ov-page" tabindex="-1"><div class="wrap"><div class="g-slide"><img src="\'+o.content+\'" alt="" fetchpriority="high"></div></div></main>\');';
+  /* La feuille style.css d'EasyOrders (50 Ko, inutile a nos pages) bloquait la lecture de la page : elle se charge a cote. */
+  S.LATECSS = 'if(/ov-(home|v-(product|collection))/.test(r.className))new MutationObserver(function(m,b){var l=d.querySelector(\'link[href*="//files.easy-orders"][href$="style.css"]\'),c;if(l){b.disconnect();c=l.cloneNode();c.media="print";c.onload=function(){c.media="all"};l.replaceWith(c)}}).observe(r,{childList:!0,subtree:!0});';
   S.staticShell = function () {
     return S.top() + '<template id="ov-hero-tpl"><main class="ov-home" id="ov-main">' + S.hero() + '</main></template>' +
       '<script>!function(){var d=document,r=d.documentElement,t=d.getElementById("ov-top"),p=location.pathname;' +
       'if(/[?&]ov=0/.test(location.search)||p.indexOf("/home-builder")===0){t.parentNode.removeChild(t);return}' +
       'r.classList.add("ov-on");if(p.indexOf("/checkout")===0)r.classList.add("ov-is-checkout");' +
-      'var v=(' + String(S.view).replace(/\s+/g, ' ') + ')(p);if(v)r.classList.add("ov-view","ov-v-"+v);if(p==="/"){r.classList.add("ov-home");t.appendChild(d.getElementById("ov-hero-tpl").content.cloneNode(true))}}();</script>';
+      'var v=(' + String(S.view).replace(/\s+/g, ' ') + ')(p);if(v)r.classList.add("ov-view","ov-v-"+v);if(p==="/"){r.classList.add("ov-home");t.appendChild(d.getElementById("ov-hero-tpl").content.cloneNode(true))}' + S.EARLY + S.LATECSS + '}();</script>';
   };
   return S;
 })();

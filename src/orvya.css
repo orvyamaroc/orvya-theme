@@ -401,3 +401,15 @@ html.ov-v-product .ov main.ov-page{min-height:0}
   .ov .pdp__accs .acc__btn{padding-block:12px}
   .ov .pdp__accs .acc__content{padding-bottom:12px;line-height:1.6}
 }
+/* photo du produit posee par le code du head, avant le script : meme place que dans la fiche */
+html.ov-v-product .ov main.ov-pre{min-height:100vh}
+.ov .ov-pre .wrap{padding-top:62px}
+.ov .ov-pre .g-slide{cursor:auto;background:var(--sable)}
+@media (min-width:960px){.ov .ov-pre{visibility:hidden}}
+/* vitesse : le navigateur ne calcule les tiroirs qu'a leur premiere ouverture, et le bas de page qu'a son approche */
+.ov .drawer:not(.was-open)>*,.ov .search:not(.was-open)>*{content-visibility:hidden}
+.ov .footer{content-visibility:auto;contain-intrinsic-size:auto 1147px}
+html.ov-v-product #ov-related{content-visibility:auto;contain-intrinsic-size:auto 771px}
+@media (min-width:960px){.ov .footer{contain-intrinsic-size:auto 343px}html.ov-v-product #ov-related{contain-intrinsic-size:auto 632px}}
+/* avant l affichage de notre page, le contenu EasyOrders (cache) reste sous l ecran : rien ne saute */
+html.ov-v-collection:not(.ov-page-ready) #__next .app_container,html.ov-v-product:not(.ov-page-ready) #__next .app_container{margin-top:100vh}
