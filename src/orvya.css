@@ -19,6 +19,7 @@ html.ov-on #__next .ab-header-sticky-wrap,
 html.ov-on #__next header.ab-header,
 html.ov-on #__next footer.ab-footer{display:none!important}
 html.ov-home #__next main.container_class,
+html.ov-home #__next .app_container > main,
 html.ov-home #orvya-ph{display:none!important}
 html.ov-home #__next .app_container{min-height:0!important}
 html.ov-view #__next .app_container > :not(:first-child):not(#product-id){display:none!important}
