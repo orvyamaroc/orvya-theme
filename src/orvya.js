@@ -388,7 +388,9 @@
      Le prix est calcule par EasyOrders (coupon automatique « Buy X Get Y »). L'offre n'apparait que si EasyOrders retire
      vraiment le prix du bijou le moins cher sur un trio d'essai : sinon la commande partirait au prix plein. */
   var offer = { p: null, on: false, picks: [null, null], slot: 0, tab: '' }, offerP = null, cartCut = 0, cutKey = '';
+  /* Chaque ligne porte son propre cart_item_id : sans lui, EasyOrders applique la reduction a toutes les lignes. */
   function quote(items) {
+    items.forEach(function (x, i) { x.cart_item_id = ('0000000' + (i + 1).toString(16)).slice(-8) + '-0000-4000-8000-000000000000'; });
     return fetch(API + 'coupons/validate', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codes: [], items: items, shipping_cost: 0 }) })
       .then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) { return Number(j.total_discount) || 0; });
   }
