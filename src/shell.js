@@ -95,7 +95,6 @@ var OVS = (function () {
           help.map(function (h) { return '<a href="' + h[1] + '" role="menuitem"' + ext(h[1]) + '>' + h[0] + '</a>'; }).join('') + '</div></div></nav>' +
         '<div class="header__right">' +
           '<button class="icon-btn hide-sm" data-open="ov-search" aria-label="Rechercher">' + I.search + '</button>' +
-          '<a class="icon-btn hide-sm" href="' + S.WA_TRACK + '" target="_blank" rel="noopener" aria-label="Suivre ma commande">' + I.user + '</a>' +
           '<a class="icon-btn" href="/wishlist" aria-label="Mes favoris">' + I.heart + '<span class="count" id="ov-fav-count">0</span></a>' +
           '<button class="icon-btn" id="ov-cart-btn" data-open="ov-cart" aria-label="Ouvrir le panier" aria-controls="ov-cart" aria-expanded="false">' + I.bag + '<span class="count" id="ov-cart-count">0</span></button>' +
         '</div></div></header></div>';

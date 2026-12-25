@@ -103,13 +103,6 @@
       '<div class="trust__item">' + I.shield + '<div><strong>Paiement à la livraison</strong><small>Ouvrez avant de payer</small></div></div>' +
     '</div></section>';
   }
-  function giftStrip() {
-    return '<div class="wrap" style="margin-block:28px 52px"><div class="gift-strip">' +
-      '<div class="gift-strip__img">' + img(GIFT_IMG, 'Écrin cadeau ORVYA') + '</div>' +
-      '<div class="gift-strip__copy"><p class="eyebrow">Idée cadeau</p><h2 class="h2">Un bijou se porte <em>comme une signature</em></h2><p>Offrez-le dans un écrin raffiné ORVYA.</p></div>' +
-      '<a class="btn btn--ghost" href="/collections/bijoux">Découvrir nos coffrets ' + I.arrow + '</a>' +
-    '</div></div>';
-  }
   function acc(title, body, open) {
     return '<div class="acc' + (open ? ' is-open' : '') + '"><button class="acc__btn" aria-expanded="' + !!open + '">' + title + '<span class="acc__ico" aria-hidden="true"></span></button><div class="acc__panel"><div class="acc__inner"><div class="acc__content">' + body + '</div></div></div></div>';
   }
@@ -144,12 +137,12 @@
   function data() {
     if (dataP) return dataP;
     function get(u) { return fetch(API + u, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) { return Array.isArray(j) ? j : (j.data || []); }); }
-    dataP = get('products?fields=id,name,price,sale_price,slug,thumb,position,hidden,created_at,description,categories&join=categories&limit=200&sort=position,desc').then(function (list) {
+    dataP = get('products?fields=id,name,price,sale_price,slug,thumb,position,hidden,created_at,description,categories,quantity,track_stock,disable_orders_for_no_stock&join=categories&limit=200&sort=position,desc').then(function (list) {
       return list.filter(function (p) { return !p.hidden; }).map(function (p, i) {
         var c = catOf(p.categories), txt = textOf(p.description).textContent;
         var pr = p.sale_price && p.sale_price < p.price ? p.sale_price : p.price;
         var oldP = p.sale_price && p.sale_price < p.price ? p.price : 0;
-        return { id: p.id, name: p.name, slug: p.slug, price: pr, oldPrice: oldP, img: p.thumb, catSlug: c.slug, cat: c.name, rank: i, date: p.created_at || '', descHtml: p.description || '', text: txt, tags: tagsOf(p.name + ' ' + txt), inStock: p.quantity !== 0 };
+        return { id: p.id, name: p.name, slug: p.slug, price: pr, oldPrice: oldP, img: p.thumb, catSlug: c.slug, cat: c.name, rank: i, date: p.created_at || '', descHtml: p.description || '', text: txt, tags: tagsOf(p.name + ' ' + txt), inStock: !(p.track_stock && p.disable_orders_for_no_stock && p.quantity <= 0) };
       });
     }).catch(function () { return []; });
     return dataP;
@@ -175,18 +168,8 @@
           '<li data-rv style="--i:1"><span class="engagements__ico">' + I.shield + '</span><div><strong>Garantie 2 ans</strong><span>Échange gratuit si la finition se dégrade en usage normal.</span></div></li>' +
           '<li data-rv style="--i:2"><span class="engagements__ico">' + I.box + '</span><div><strong>Ouvrez avant de payer</strong><span>Découvrez votre bijou avant de régler.</span></div></li>' +
         '</ul></div></section>' +
-      '<section class="section" style="padding-top:0"><div class="wrap"><div class="gift-banner">' +
-        '<div class="gift-banner__copy"><p class="eyebrow" data-rv>Idée cadeau</p><h2 class="h2 split" data-rv>' + split('Un bijou se porte [[comme une signature]]') + '</h2>' +
-          '<p class="lead" data-rv>Offrez-le à celle qui compte, ou offrez-vous ce luxe discret.</p>' +
-          '<a class="btn btn--light" style="margin-top:22px" href="/collections/bijoux">Découvrir nos bijoux ' + I.arrow + '</a></div>' +
-        '<div class="gift-banner__media">' + img(GIFT_IMG, 'Écrin bordeaux ORVYA') + '</div>' +
-      '</div></div></section>' +
       '<section class="section" style="padding-top:0"><div class="wrap"><div class="section-head"><div><p class="eyebrow" data-rv>FAQ</p><h2 class="h2 split" data-rv>' + split('Tout savoir avant [[de commander]]') + '</h2></div><a class="link-arrow" href="' + PAGES.faq + '">Voir toutes les questions ' + I.arrow + '</a></div>' +
-        '<div class="faq-grid" data-rv>' + FAQ.map(function (q) { return acc(q[0], '<p>' + q[1] + '</p>'); }).join('') + '</div></div></section>' +
-      '<section class="news section--tight"><div class="wrap news__inner"><div><p class="eyebrow">Restez informée</p><h2 class="h2" style="margin-top:6px">Soyez la première informée</h2>' +
-        '<p class="muted" style="margin-top:6px;font-size:14.5px">Nouveautés, offres exclusives et inspirations, directement dans votre boîte mail.</p></div>' +
-        '<form class="news__form" id="ov-news" novalidate><div class="input-wrap"><span class="input-ico">' + I.mail + '</span><label class="sr-only" for="ov-news-mail">Votre adresse e-mail</label>' +
-          '<input class="input input--icon" id="ov-news-mail" type="email" placeholder="Votre adresse e-mail" autocomplete="email" required></div><button class="btn">S’inscrire</button></form></div></section>';
+        '<div class="faq-grid" data-rv>' + FAQ.map(function (q) { return acc(q[0], '<p>' + q[1] + '</p>'); }).join('') + '</div></div></section>';
   }
   function syncHome() {
     var on = path() === '/';
@@ -281,8 +264,7 @@
       '<div class="wrap">' +
         '<div class="cat-tabs" role="navigation" aria-label="Catégories">' + tabs.map(function (t) { return '<a class="chip' + (slug === t[0] ? ' is-on' : '') + '" href="/collections/' + t[0] + '">' + t[2] + t[1] + '</a>'; }).join('') + '</div>' +
         '<div class="coll-layout"><aside class="coll-sidebar" id="ov-coll-sidebar"></aside>' +
-        '<div>' + toolbar(null) + '<div class="active-filters" id="ov-active">' + activeChips(slug) + '</div><div id="ov-grid" data-base="' + slug + '">' + gridHTML(null) + '</div></div></div></div>' +
-      giftStrip();
+        '<div>' + toolbar(null) + '<div class="active-filters" id="ov-active">' + activeChips(slug) + '</div><div id="ov-grid" data-base="' + slug + '">' + gridHTML(null) + '</div></div></div></div>';
   }
   function fillCollection(slug, list) {
     gridBase = { kind: 'cat', slug: slug, all: list };
@@ -365,7 +347,7 @@
       : '<p>Échange ou retour possible sous 7 jours après réception, à condition que le bijou soit non porté, non endommagé et dans son emballage d’origine.</p>';
     var cat = p.catSlug && CATS[p.catSlug] ? [[CATS[p.catSlug].name, '/collections/' + p.catSlug]] : [];
     return '<div class="wrap" style="padding-top:20px">' + crumbs([['Accueil', '/']].concat(cat, [[esc(p.name)]])) +
-      '<div class="pdp" data-fly-root><div>' +
+      '<div class="pdp" data-fly-root><div class="pdp__media">' +
         '<div class="gallery-wrap' + (many ? ' has-thumbs' : '') + '" data-gallery>' +
           (many ? '<div class="g-thumbs">' + slides.map(function (s, i) { return '<button class="' + (i === 0 ? 'is-on' : '') + '" data-goto="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + s.src + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') +
           '<div><div class="g-viewport"><div class="g-track" tabindex="0" aria-label="Photos du produit">' +
@@ -376,12 +358,11 @@
             '<button class="g-zoom-btn" data-zoom-toggle aria-label="Agrandir la photo">' + I.expand + '</button></div>' +
             (many ? '<div class="g-dots" role="tablist" aria-label="Choisir une photo">' + slides.map(function (s, i) { return '<button role="tab" aria-label="Photo ' + (i + 1) + '" class="' + (i === 0 ? 'is-on' : '') + '" data-goto="' + i + '"></button>'; }).join('') + '</div>' : '') +
           '</div></div>' +
-        '<div class="pdp-pair"><div class="pdp-pair__img">' + img(OVS.PAIR, 'À porter ensemble') + '</div>' +
-          '<div class="pdp-pair__body"><h3>À porter <em>ensemble</em></h3><p>Associez ce bijou avec d’autres pièces de notre collection pour un look unique.</p>' +
-          '<a class="btn btn--ghost btn--sm" href="/collections/' + (p.catSlug || 'bijoux') + '">Découvrir la collection ' + I.arrow + '</a></div></div></div>' +
+        '</div>' +
       '<div class="pdp__info"><p class="eyebrow">' + esc(p.cat) + '</p><h1 class="pdp__title">' + esc(p.name) + '</h1>' +
       '<div class="pdp__price"><span class="price">' + fmt(p.price) + '</span><span class="pdp__badge-ship">Livraison offerte</span></div>' +
       '<p class="pdp__desc">' + esc(p.desc) + '</p><div class="pdp__meta"><span>' + I.drop + ' Résiste à l’eau</span><span>' + I.shield + ' Garantie 2 ans</span></div>' +
+      '<div id="ov-offer" class="offer" hidden></div>' +
       '<div class="pdp__buy" id="ov-buy"><div class="qty" role="group" aria-label="Quantité"><button data-step="-1" aria-label="Diminuer la quantité">' + I.minus + '</button><output id="ov-qty" aria-live="polite">1</output><button data-step="1" aria-label="Augmenter la quantité">' + I.plus + '</button></div>' +
       '<button class="btn" data-padd="' + p.slug + '"><span class="btn__label">' + I.bag + ' Ajouter au panier</span><span class="btn__spin" aria-hidden="true"><span class="spinner"></span></span><span class="btn__done" aria-hidden="true">' + I.check + ' Ajouté</span></button>' +
       '<button class="btn btn--ghost btn--full" data-buy="' + p.slug + '">Commander maintenant</button><p class="pdp__note">Commande confirmée par téléphone · Livraison en 2 à 4 jours ouvrés</p></div>' +
@@ -392,7 +373,116 @@
       acc('Entretien &amp; conseils', '<p>Pour préserver l’éclat de votre bijou, rangez-le à l’abri de l’humidité et évitez le contact direct avec le parfum et les crèmes.</p><p>Une hésitation ? <a class="link-u" href="' + WA + '" target="_blank" rel="noopener">Écrivez-nous sur WhatsApp</a>.</p>') +
       acc('Livraison &amp; retours', '<p>Livraison offerte partout au Maroc en 2 à 4 jours ouvrés après confirmation par téléphone. Paiement en espèces à la livraison.</p>' + retours) +
       acc('Garantie', '<p>Garantie 2 ans : si la finition dorée se dégrade dans des conditions d’utilisation normales, nous échangeons votre bijou gratuitement.</p>') +
-      '</div></div></div></div>';
+      '</div></div></div></div><div id="ov-related"></div>';
+  }
+  /* Ordinateur : la colonne photos descend jusqu'au bas des infos. Hauteur prise au repos (sans les volets ni les lignes de
+     l'offre), pour que la photo ne s'etire pas quand on en ouvre un. */
+  function fitGallery() {
+    var m = $('.ov .pdp__media'), info = $('.ov .pdp__info'); if (!m || !info) return;
+    var h = info.offsetHeight;
+    $$('.acc__panel, .offer__rows', info).forEach(function (x) { h -= x.offsetHeight; });
+    if (h > 0) m.style.setProperty('--gh', h + 'px');
+  }
+
+  /* ---------- 8 bis. Offre « 2 achetés, le 3e offert » ----------
+     Le prix est calcule par EasyOrders (coupon automatique « Buy X Get Y »). L'offre n'apparait que si EasyOrders retire
+     vraiment le prix du bijou le moins cher sur un trio d'essai : sinon la commande partirait au prix plein. */
+  var offer = { p: null, on: false, picks: [null, null], slot: 0, tab: '' }, offerP = null, cartCut = 0, cutKey = '';
+  function quote(items) {
+    return fetch(API + 'coupons/validate', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codes: [], items: items, shipping_cost: 0 }) })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) { return Number(j.total_discount) || 0; });
+  }
+  function cheapest(prices) { return prices.slice().sort(function (a, b) { return a - b; }).slice(0, Math.floor(prices.length / 3)).reduce(function (n, x) { return n + x; }, 0); }
+  function offerLive() {
+    offerP = offerP || data().then(function (list) {
+      var l = list.slice().sort(function (a, b) { return a.price - b.price; }), t = [l[0], l[l.length - 2], l[l.length - 1]];
+      if (l.length < 3) return false;
+      return quote(t.map(function (x) { return { product_id: x.id, price: x.price, quantity: 1 }; })).then(function (c) { return Math.abs(c - t[0].price) < 0.01; });
+    }).catch(function () { return false; });
+    return offerP;
+  }
+  /* Reduction du panier : demandee a EasyOrders a chaque changement du panier. */
+  function syncCut() {
+    var key = (cart || []).map(function (l) { return l.id + 'x' + l.qty; }).join();
+    if (key === cutKey) return;
+    cutKey = key;
+    if (cartQty() < 3) { cartCut = 0; return; }
+    quote(cart.map(function (l) { return { product_id: l.id, price: l.price, quantity: l.qty }; })).catch(function () { return 0; })
+      .then(function (c) { if (key === cutKey && c !== cartCut) { cartCut = c; renderCart(); } });
+  }
+  function offerItems() { return [offer.p].concat(offer.picks); }
+  function offerMissing() { return offer.on ? (offer.picks[0] ? (offer.picks[1] ? 0 : 2) : 1) : 0; }
+  function initOffer(p) {
+    offer = { p: p, on: false, picks: [null, null], slot: 0, tab: '' };
+    Promise.all([offerLive(), data()]).then(function (r) { if (r[0] && offer.p === p && curView === 'product') renderOffer(); });
+  }
+  function renderOffer() {
+    var box = $('#ov-offer'); if (!box) return;
+    var items = offerItems(), full = items.every(Boolean), sum = items.reduce(function (n, x) { return n + (x ? x.price : 0); }, 0);
+    var free = full ? cheapest(items.map(function (x) { return x.price; })) : 0, freeAt = -1;
+    if (full) items.forEach(function (x, i) { if (x.price === free) freeAt = i; });
+    var hook = '<svg class="offer__hook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v7a4 4 0 0 0 4 4h12M16 10l4 4-4 4"/></svg>';
+    function radio(v, on, title, sub, price) {
+      return '<button type="button" class="offer__head" role="radio" aria-checked="' + on + '" data-offer="' + v + '"><span class="offer__dot" aria-hidden="true"></span><span class="offer__t"><strong>' + title + '</strong><span>' + sub + '</span></span><span class="offer__p">' + price + '</span></button>';
+    }
+    function row(x, i) {
+      if (!x) return '<div class="offer__row">' + hook + '<button type="button" class="offer__pic offer__pic--add" data-pick-open="' + i + '" tabindex="-1" aria-hidden="true">' + I.plus + '</button><div class="offer__b"><span>' + (i === 1 ? '2e bijou' : '3e bijou') + '</span></div>' +
+        '<button type="button" class="btn btn--sm" data-pick-open="' + i + '" aria-label="Choisir le ' + (i + 1) + 'e bijou">Choisir</button></div>';
+      return '<div class="offer__row">' + hook + '<span class="offer__pic">' + img(x.img, '') + '</span><div class="offer__b"><strong>' + esc(x.name) + '</strong><span>' + esc(x.cat) + '</span>' +
+        (i ? '<button type="button" class="link-u" data-pick-open="' + i + '" aria-label="Changer ' + esc(x.name) + '">Changer</button>' : '') + '</div>' +
+        '<span class="offer__rp">' + (i === freeAt ? '<s>' + fmt(x.price) + '</s><b>Offert</b>' : fmt(x.price)) + '</span></div>';
+    }
+    box.hidden = false;
+    box.innerHTML = '<div role="radiogroup" aria-label="Choisissez votre offre">' +
+      '<div class="offer__card' + (offer.on ? '' : ' is-on') + '">' + radio('1', !offer.on, 'Ce bijou seul', '1 bijou', fmt(offer.p.price)) + '</div>' +
+      '<div class="offer__card' + (offer.on ? ' is-on' : '') + '"><span class="offer__tag">Le 3e offert</span>' +
+        radio('3', offer.on, '2 achetés, 1 offert', '3 bijoux au choix, le moins cher est offert', !offer.on ? '' : full ? fmt(sum - free) + '<s>' + fmt(sum) + '</s>' : '<small>' + items.filter(Boolean).length + ' sur 3</small>') +
+        (offer.on ? '<div class="offer__rows">' + items.map(row).join('') + '</div>' : '') + '</div></div>';
+    var buy = $('#ov-buy'), m = offerMissing(), lb = buy && $('[data-padd] .btn__label', buy);
+    if (buy) buy.classList.toggle('is-offer', offer.on);
+    if (lb) lb.innerHTML = m ? 'Choisir le ' + (m + 1) + 'e bijou' : I.bag + ' Ajouter au panier';
+    markLoaded();
+  }
+  function openPick(i) { offer.slot = i; offer.tab = ''; renderPick(); if (!openEl || openEl.id !== 'ov-pick') open('ov-pick'); }
+  function renderPick() {
+    $('#ov-pick-title').textContent = 'Choisir le ' + (offer.slot + 1) + 'e bijou';
+    data().then(function (list) {
+      list = list.filter(function (x) { return x.inStock; });
+      var cats = ORDER.filter(function (k) { return list.some(function (x) { return x.catSlug === k; }); });
+      $('#ov-pick-body').innerHTML = '<div class="chips offer__tabs"><button type="button" class="chip' + (offer.tab ? '' : ' is-on') + '" data-pick-tab="tout">Tout</button>' +
+        cats.map(function (k) { return '<button type="button" class="chip' + (offer.tab === k ? ' is-on' : '') + '" data-pick-tab="' + k + '">' + CATS[k].name + '</button>'; }).join('') + '</div><div class="offer__grid">' +
+        list.filter(function (x) { return !offer.tab || x.catSlug === offer.tab; }).map(function (x) {
+          return '<button type="button" class="offer__item" data-pick="' + x.slug + '">' + img(x.img, '') + '<strong>' + esc(x.name) + '</strong><span>' + fmt(x.price) + '</span><em>Choisir</em></button>';
+        }).join('') + '</div>';
+      markLoaded();
+    });
+  }
+  function pickItem(slug) {
+    data().then(function (list) {
+      offer.picks[offer.slot - 1] = bySlug(list, slug); renderOffer();
+      var m = offerMissing(); if (m) openPick(m); else closeAll();
+    });
+  }
+  /* Les 3 bijoux partent ensemble dans le panier EasyOrders, puis la page se recharge pour que le theme relise le panier. */
+  function offerToCart(btn, to) {
+    if (btn.classList.contains('is-loading')) return;
+    btn.classList.add('is-loading');
+    app().then(function () { return waitFor(guest, 5000); }).then(function (g) {
+      if (!g) throw 0;
+      var by = {}; offerItems().forEach(function (x) { if (by[x.id]) by[x.id].quantity++; else by[x.id] = { guest_id: g, product_id: x.id, quantity: 1, price: x.price, in_cart: true, metadata: {} }; });
+      return fetch(API + 'cart-items/guest/multi', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.keys(by).map(function (k) { return by[k]; })) });
+    }).then(function (r) { if (!r.ok) throw r.status; location.href = to; }).catch(function () {
+      btn.classList.remove('is-loading'); toast('L’ajout n’a pas abouti. Vérifiez votre connexion, puis réessayez.');
+    });
+  }
+  /* Page de commande : total affiche = total calcule par EasyOrders, jamais le notre. */
+  function platformTotal() {
+    var e = $('#__next [data-invoice="invoice-total"] dd'), m = e && e.textContent.replace(/[\s\u00a0\u202f,]/g, '').match(/\d+(\.\d+)?/);
+    return m ? +m[0] : null;
+  }
+  function cut() {
+    if (curView !== 'checkout') return cartQty() < 3 ? 0 : cartCut;
+    var t = platformTotal(); return t === null ? 0 : Math.max(0, cartTotal() - t);
   }
   function vReviewsFallback(p) {
     var msg = encodeURIComponent('Bonjour ORVYA, je souhaite laisser un avis sur « ' + p.name + ' » : ');
@@ -407,11 +497,13 @@
     var rel = list.filter(function (x) { return x.id !== p.id; }).slice(0, 4);
     if (!rel.length) return '';
     return '<section class="section" style="padding-top:24px"><div class="wrap"><div class="section-head"><div><h2 class="h2">Vous aimerez <em>aussi</em></h2></div></div>' +
-      '<div class="grid grid--4">' + rel.map(card).join('') + '</div></div></section>' + giftStrip();
+      '<div class="grid grid--4">' + rel.map(card).join('') + '</div></div></section>';
   }
   var stickyBox = null, stickyTick = false;
   function initProduct(p) {
     var g = $('.ov [data-gallery]'); if (!g) return;
+    fitGallery();
+    if (w.ResizeObserver) new ResizeObserver(fitGallery).observe($('.ov .pdp__info'));
     var track = $('.g-track', g), slides = $$('.g-slide', g), btns = $$('[data-goto]', g);
     function setOn(i) { btns.forEach(function (b) { b.classList.toggle('is-on', +b.getAttribute('data-goto') === i); }); }
     track.addEventListener('scroll', function () { setOn(Math.round(track.scrollLeft / track.clientWidth)); }, { passive: true });
@@ -436,7 +528,7 @@
   }
   function hideSticky() { stickyBox = null; var sb = $('#ov-sticky'); if (sb) sb.classList.remove('is-on'); root.classList.remove('ov-has-sticky'); }
   function syncReviews() {
-    var r = $('#__next #ab-reviews'); if (!r) return;
+    var r = $('#__next #ab-reviews'); if (!r) return; var fb = $('#ov-reviews'); if (fb) fb.remove(); /* avis EasyOrders arrives apres le bloc de secours */
     var v = $('.ab-reviews-score-value', r), list = $('.ab-reviews-list', r);
     var empty = (!v || !parseFloat(v.textContent)) && (!list || !list.children.length);
     root.classList.toggle('ov-rev-empty', empty);
@@ -494,7 +586,8 @@
     metaSet('meta[name="description"]', wantMeta[1]);
     metaSet('meta[property="og:title"]', wantMeta[0]);
     metaSet('meta[property="og:description"]', wantMeta[1]);
-    if (wantMeta[3]) {
+    /* Hors www, seoHost() impose noindex : ecrire « index » ici relancerait l'observateur sans fin et figerait la page. */
+    if (wantMeta[3] && location.hostname === 'www.orvya.ma') {
       var r = $('meta[name="robots"]');
       if (!r) { r = d.createElement('meta'); r.name = 'robots'; d.head.appendChild(r); }
       if (r.getAttribute('content') !== wantMeta[3]) r.setAttribute('content', wantMeta[3]);
@@ -677,6 +770,8 @@
       '<div class="drawer drawer--right" id="ov-filters" role="dialog" aria-modal="true" aria-labelledby="ov-filters-title" aria-hidden="true"><div class="drawer__head"><h2 class="drawer__title" id="ov-filters-title">Filtrer</h2>' +
         '<button class="icon-btn" data-close aria-label="Fermer les filtres">' + I.close + '</button></div><div class="drawer__body filters" id="ov-filters-body"></div>' +
         '<div class="drawer__foot" style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px"><button class="btn btn--ghost" data-filter-reset>Effacer</button><button class="btn" data-close id="ov-filters-apply">Voir les résultats</button></div></div>' +
+      '<div class="drawer drawer--right" id="ov-pick" role="dialog" aria-modal="true" aria-labelledby="ov-pick-title" aria-hidden="true"><div class="drawer__head"><h2 class="drawer__title" id="ov-pick-title">Choisir un bijou</h2>' +
+        '<button class="icon-btn" data-close aria-label="Fermer le choix">' + I.close + '</button></div><div class="drawer__body" id="ov-pick-body"></div></div>' +
       '<div class="search" id="ov-search" role="dialog" aria-modal="true" aria-label="Recherche" aria-hidden="true"><div class="wrap"><form class="search__bar" id="ov-search-form" role="search" action="/search">' + I.search +
         '<label class="sr-only" for="ov-search-input">Rechercher un bijou</label><input class="search__input" id="ov-search-input" name="q" type="search" placeholder="Bague, collier, zircon…" autocomplete="off" enterkeyhint="search">' +
         '<button type="button" class="icon-btn" data-close aria-label="Fermer la recherche">' + I.close + '</button></form><div class="search__body" id="ov-search-body"></div></div></div>' +
@@ -807,11 +902,12 @@
       '<button class="line__fav' + (on ? ' is-on' : '') + '" data-fav="' + l.id + '" aria-pressed="' + on + '" aria-label="Favoris">' + I.heart + '</button></div></div>';
   }
   function summaryRows() {
-    var t = cartTotal(), n = cartQty();
-    return '<div class="sum-row"><span>Sous-total (' + plural(n, 'article', 'articles') + ')</span><span>' + fmt(t) + '</span></div><div class="sum-row"><span>Livraison</span><span class="free">Offerte</span></div><div class="sum-row sum-row--total"><span>Total</span><span>' + fmt(t) + '</span></div>';
+    var c = cut(), t = cartTotal(), n = cartQty();
+    return '<div class="sum-row"><span>Sous-total (' + plural(n, 'article', 'articles') + ')</span><span>' + fmt(t) + '</span></div>' + (c ? '<div class="sum-row"><span>Bijou offert</span><span class="free">−' + fmt(c) + '</span></div>' : '') + '<div class="sum-row"><span>Livraison</span><span class="free">Offerte</span></div><div class="sum-row sum-row--total"><span>Total</span><span>' + fmt(t - c) + '</span></div>';
   }
   function miniAssure() { return '<div class="mini-assure"><span>' + I.cash + ' Paiement en espèces à la livraison</span><span>' + I.box + ' Ouvrez votre colis avant de payer</span><span>' + I.phone + ' Commande confirmée par téléphone</span></div>'; }
   function renderCart() {
+    syncCut();
     var n = cartQty();
     countBadge('ov-cart-count', n);
     var title = $('#ov-cart-title'), body = $('#ov-cart-body'), foot = $('#ov-cart-foot');
@@ -819,14 +915,14 @@
     if (body && cart) {
       body.innerHTML = n ? '<div class="free-bar">' + I.truck + ' Livraison offerte sur votre commande</div>' + cart.map(lineHTML).join('') : emptyCart();
       foot.style.display = n ? '' : 'none';
-      foot.innerHTML = n ? '<div class="sum-row sum-row--total" style="margin:0"><span>Total</span><span>' + fmt(cartTotal()) + '</span></div>' +
+      foot.innerHTML = n ? (cut() ? '<div class="sum-row"><span>Bijou offert</span><span class="free">−' + fmt(cut()) + '</span></div>' : '') + '<div class="sum-row sum-row--total" style="margin:0"><span>Total</span><span>' + fmt(cartTotal() - cut()) + '</span></div>' +
         '<a class="btn btn--full" style="margin-top:12px" href="/checkout" data-checkout>' + I.lock + ' Passer la commande ' + I.arrow + '</a>' +
         '<p class="muted" style="display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:12.5px"><span>Paiement à la livraison</span><a class="link-u" href="/cart">Voir le panier</a></p>' : '';
     }
     var pageEl = $('#ov-cart-page'); if (pageEl) pageEl.innerHTML = cartPageInner();
     var cn = $('#ov-cart-n'); if (cn) cn.textContent = n ? '(' + n + ')' : '';
     var sum = $('#ov-co-sum'); if (sum) sum.outerHTML = coSummary(sum.classList.contains('is-open'));
-    root.style.setProperty('--ov-total', '"' + fmt(cartTotal()) + '"');
+    root.style.setProperty('--ov-total', '"' + fmt(cartTotal() - cut()) + '"');
     markLoaded();
   }
   function themeCart(slug, act) {
@@ -976,6 +1072,15 @@
       curPage = 1;
       var sb2 = $('#ov-coll-sidebar'); if (sb2 && gridBase) sb2.innerHTML = sidebarHTML(gridBase.slug || 'bijoux', currentBase());
       refreshGrid(); return;
+    }
+    if (A('data-offer')) { offer.on = A('data-offer') === '3'; renderOffer(); var ob = $('[data-offer="' + A('data-offer') + '"]'); if (ob) ob.focus({ preventScroll: true }); return; }
+    if (A('data-pick-open')) { openPick(+A('data-pick-open')); return; }
+    if (A('data-pick-tab')) { offer.tab = A('data-pick-tab') === 'tout' ? '' : A('data-pick-tab'); renderPick(); return; }
+    if (A('data-pick')) { pickItem(A('data-pick')); return; }
+    if (offer.on && curView === 'product' && (A('data-padd') || A('data-buy'))) {
+      e.preventDefault();
+      if (offerMissing()) openPick(offerMissing()); else offerToCart(t, A('data-buy') ? '/checkout' : '/cart');
+      return;
     }
     if (A('data-padd')) {
       e.preventDefault();
@@ -1129,7 +1234,7 @@
       '<div class="co-pack"><div><strong>' + I.gift + ' Un emballage soigné ORVYA</strong><span>Votre bijou est livré dans un écrin élégant, prêt à offrir.</span></div><img src="' + GIFT_IMG + '" alt="Écrin ORVYA"></div>' +
       miniAssure() + '</div></div></aside></div>';
   }
-  var coObs = null;
+  var coObs = null, coTotal = null;
   function coFields(form) {
     var ph = { full_name: 'Ex. : Fatima El Amrani', phone: '06 12 34 56 78', government: 'Ex. : Casablanca', address: 'Quartier, rue, numéro, résidence...' };
     Object.keys(ph).forEach(function (k) { var i = form.querySelector('[name="' + k + '"]'); if (i && !i.getAttribute('placeholder')) i.setAttribute('placeholder', ph[k]); });
@@ -1163,7 +1268,7 @@
       '<div>' + I.swap + '<div><strong>Retours faciles</strong><span>Sous 7 jours</span></div></div></div></div>');
     coFields(form);
     markLoaded();
-    if (!coObs) { coObs = new MutationObserver(function () { var f = $('#__next form#checkout-form'); if (!$('#ov-co-head') || !$('#ov-co-pay') || !$('#ov-co-sum-wrap') || !$('#ov-co-steps')) decorateCheckout(); else if (f) coFields(f); }); coObs.observe(next, { childList: true, subtree: true }); }
+    if (!coObs) { coObs = new MutationObserver(function () { var f = $('#__next form#checkout-form'); if (!$('#ov-co-head') || !$('#ov-co-pay') || !$('#ov-co-sum-wrap') || !$('#ov-co-steps')) decorateCheckout(); else if (f) { coFields(f); var pt = platformTotal(); if (pt !== coTotal) { coTotal = pt; renderCart(); } } }); coObs.observe(next, { childList: true, subtree: true }); }
   }
   var cgvOk = false;
   function cgvGuard(e) {
@@ -1240,9 +1345,9 @@
       productOf(seg).then(function (pr) {
         if (curView !== v) return;
         if (!pr || pr.variants) { root.classList.remove('ov-view', 'ov-v-product'); if (page) page.hidden = true; return; }
-        mountPage(vProduct(pr)); initProduct(pr); seoProduct(pr);
+        mountPage(vProduct(pr)); initProduct(pr); initOffer(pr); seoProduct(pr);
         var key = path();
-        data().then(function (list) { if (curView === v && path() === key) { var rv = $('#ov-reviews'); $('#ov-after').innerHTML = (rv ? rv.outerHTML : '') + vRelated(list, pr); afterRender(); } });
+        data().then(function (list) { if (curView === v && path() === key) { var rl = $('#ov-related'); if (rl) rl.innerHTML = vRelated(list, pr); afterRender(); } });
         waitFor(function () { return $('#__next #ab-reviews'); }, 8000).then(function (has) {
           var after = $('#ov-after');
           if (has || !after || curView !== v || path() !== key || $('#ov-reviews')) return;
